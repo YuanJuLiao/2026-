@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>認知功能評估｜地圖簡報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#eef0f3;overflow:hidden;font-family:'Noto Sans TC','Noto Sans CJK TC',system-ui,-apple-system,'Microsoft JhengHei',sans-serif;color:var(--ink)}
+button{font-family:inherit}
+#stage{position:absolute;left:50%;top:50%;width:1440px;height:810px;background:#fff;overflow:hidden;transform-origin:center center;box-shadow:0 2px 20px rgba(0,0,0,.08)}
+#view{position:absolute;inset:0}
+.fade{animation:fd .22s ease}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- map ---------- */
+.map-title{position:absolute;left:64px;top:38px}
+.map-title h1{font-size:56px;font-weight:700;letter-spacing:2px;color:#111827}
+.map-title p{font-size:28px;color:var(--mute);margin-top:4px}
+#route{position:absolute;inset:0;pointer-events:none}
+.card{position:absolute;width:360px;height:132px;margin:-66px 0 0 -180px;background:#fff;border:3px solid var(--c);border-radius:20px;padding:16px 20px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:left;font:inherit;color:inherit}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 22px rgba(0,0,0,.10)}
+.card .cn{flex:none;width:54px;height:54px;border:3px solid var(--c);border-radius:50%;color:var(--c);font-weight:700;font-size:30px;display:flex;align-items:center;justify-content:center}
+.card .ct{font-size:34px;font-weight:700;line-height:1.2;color:#111827}
+.card .cs{font-size:22px;color:var(--mute);margin-top:6px;line-height:1.3}
+.card.next{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}50%{box-shadow:0 0 0 9px var(--glow)}}
+.card .badge{position:absolute;right:-16px;top:-22px;width:66px;height:66px;border:4px double var(--c);border-radius:50%;color:var(--c);background:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg)}
+.card .rev{position:absolute;right:14px;bottom:-16px;background:#fff;border:2px solid #b91c1c;color:#b91c1c;border-radius:999px;font-size:18px;padding:0 10px;font-weight:700}
+.startpill{position:absolute;width:170px;height:76px;margin:-38px 0 0 -85px;border:3px solid #334155;border-radius:999px;background:#fff;font-size:28px;font-weight:700;color:#334155;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.startpill:hover{transform:translateY(-3px)}
+.startpill.next{--glow:rgba(51,65,85,.18);animation:pulse 1.6s ease-in-out infinite}
+.casecard{position:absolute;right:26px;bottom:20px;width:420px;border:2px dashed #f59e0b;border-radius:16px;padding:10px 20px;font-size:20px;line-height:1.5;background:#fffdf7;transform:rotate(-1.5deg);z-index:4}
+.casecard b{font-size:28px}
+.casecard .lab{font-size:20px;color:var(--mute);letter-spacing:2px}
+.hintcard{position:absolute;left:1112px;top:600px;width:290px;border:2px dashed #cbd5e1;border-radius:18px;padding:14px 20px;font-size:21px;line-height:1.6;color:var(--mute)}
+.hintcard kbd{display:inline-block;border:1.5px solid #9ca3af;border-radius:6px;padding:0 7px;font-family:inherit;font-size:19px;color:#374151;margin-right:2px}
+.done-banner{position:absolute;left:640px;top:150px;font-size:30px;font-weight:700;color:#b45309;border:3px solid #b45309;border-radius:999px;padding:4px 22px;transform:rotate(-3deg)}
+
+/* 3D world */
+#stage{background:linear-gradient(#dff2fc,#f4fafe 60%,#e8f6fd)}
+#world{position:absolute;left:0;top:0;width:1440px;height:810px;z-index:0;transition:filter .5s}
+#world.dim{filter:blur(2.5px) saturate(1.05) brightness(1.03)}
+#view{z-index:3}
+#mapui{position:absolute;inset:0;z-index:2;pointer-events:none}
+#mapui button,#mapui .mb,#mapui .mcase{pointer-events:auto}
+#leaders{position:absolute;inset:0;width:1440px;height:810px}
+.pin{position:absolute;transform:translate(-50%,-100%);min-width:40px;height:40px;padding:0 8px;border-radius:999px;background:#fff;border:3px solid var(--c);color:var(--c);font-weight:700;font-size:20px;cursor:pointer;box-shadow:0 4px 0 var(--c),0 6px 14px rgba(0,0,0,.15)}
+.pin i{font-style:normal;margin-left:3px;color:#15803d}
+.pin.next{animation:bob 1.1s ease-in-out infinite}
+.pin.home{border-color:#ea580c;color:#9a3412;font-size:16px;height:30px;min-width:0;box-shadow:0 3px 0 #ea580c;cursor:default;display:flex;align-items:center;padding:0 10px}
+.mb{position:absolute;background:rgba(255,255,255,.96);border-radius:18px;box-shadow:0 10px 28px rgba(15,23,42,.16);overflow:visible;border:2px solid var(--c)}
+.mb.next{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent),0 10px 28px rgba(15,23,42,.16)}
+.mbh{width:100%;display:flex;align-items:center;gap:8px;background:var(--c);color:#fff;border:none;border-radius:15px 15px 0 0;padding:8px 12px;font-size:22px;font-weight:700;cursor:pointer;text-align:left;position:relative}
+.mbn{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.mbe{font-size:22px}
+.mbs{position:absolute;right:-10px;top:-16px;width:48px;height:48px;border-radius:50%;border:3px double var(--c);background:#fff;color:var(--c);font-size:15px;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg)}
+.mbb{padding:6px 12px 10px;display:flex;flex-direction:column;gap:2px;position:relative}
+.mbi{text-align:left;background:none;border:none;font-size:20px;color:#1f2937;padding:3px 4px 3px 22px;cursor:pointer;position:relative;border-radius:8px}
+.mbi::before{content:'';position:absolute;left:6px;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:var(--c)}
+.mbi:hover{background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.mb.B .mbb{display:grid;grid-template-columns:1fr 1fr}
+.mbr{position:absolute;right:10px;bottom:10px;border:2px solid #b91c1c;color:#b91c1c;border-radius:999px;font-size:14px;font-weight:700;padding:0 8px;background:#fff}
+.startbtn{position:absolute;left:720px;top:58px;transform:translateX(-50%);font-size:20px;font-weight:700;background:#fff;border:3px solid #334155;color:#334155;border-radius:999px;padding:5px 18px;cursor:pointer;box-shadow:0 4px 0 #334155}
+.startbtn.next{animation:bobx 1.1s ease-in-out infinite}
+@keyframes bobx{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+.mcase{position:absolute;left:1118px;top:514px;width:300px;background:#fffdf6;border:2px dashed #f59e0b;border-radius:16px;padding:10px 16px;font-size:18px;line-height:1.5;box-shadow:0 8px 22px rgba(15,23,42,.10);transform:rotate(-1.2deg)}
+.mcase .lab{font-size:15px;color:#92400e;letter-spacing:2px}
+.mcase b{font-size:22px}
+.mcase .mh{margin-top:6px;font-size:15px;color:#64748b}
+.mcase kbd{border:1.5px solid #9ca3af;border-radius:5px;padding:0 5px;font-family:inherit;font-size:14px;background:#fff}
+.done3d{position:absolute;left:720px;top:530px;transform:translateX(-50%) rotate(-3deg);font-size:30px;font-weight:700;color:#b45309;background:#fff;border:3px solid #b45309;border-radius:999px;padding:4px 22px}
+.has3d .map-title{display:none}
+
+/* island map */
+.map-title{z-index:3;top:64px!important}
+.map-title h1{font-size:52px}
+.map-title .mhint{font-size:20px;margin-top:6px;color:#64748b}
+.map-title kbd{border:1.5px solid #9ca3af;border-radius:6px;padding:0 6px;font-family:inherit;font-size:18px;background:#fff}
+.sign{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;background:none;border:none;cursor:pointer;padding:0;z-index:4;font:inherit;color:inherit}
+.sign .board{position:relative;display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--c);border-radius:14px;padding:5px 14px 5px 7px;box-shadow:0 4px 0 var(--c);transition:transform .15s}
+.sign:hover .board{transform:translateY(-5px)}
+.sign .sn{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
+.sign .se{font-size:24px;line-height:1}
+.sign .stx{font-size:23px;font-weight:700;white-space:nowrap;color:#111827}
+.sign .post{width:7px;height:24px;background:#a8a29e;border-radius:0 0 3px 3px;margin-top:4px}
+.sign.next .board{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.sign .mst{position:absolute;right:-18px;top:-22px;width:46px;height:46px;border:3px double var(--c);border-radius:50%;background:#fff;color:var(--c);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg)}
+.sign .mrv{position:absolute;left:-12px;top:-16px;background:#fff;border:2px solid #b91c1c;color:#b91c1c;border-radius:999px;font-size:14px;font-weight:700;padding:0 7px}
+.drift{animation:drift 26s ease-in-out infinite alternate}
+.drift2{animation:drift 34s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{translate:-30px 0}to{translate:40px 0}}
+.bob{animation:boatbob 3.2s ease-in-out infinite}
+@keyframes boatbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.done-banner{z-index:5;left:auto;right:60px;top:40px;background:#fff}
+
+/* ---------- slides ---------- */
+.sl{position:absolute;left:46px;top:64px;width:1348px;height:692px;padding:20px 50px 22px;display:flex;flex-direction:column;background:#fff;border-radius:28px;border-top:10px solid var(--c);box-shadow:0 16px 46px rgba(15,23,42,.20),0 0 0 1px rgba(15,23,42,.05)}
+.hdr{display:flex;align-items:center;gap:22px;margin-bottom:18px}
+.tag{flex:none;align-self:center;font-size:26px;font-weight:700;color:var(--c);border:2px solid var(--c);border-radius:999px;padding:2px 18px;letter-spacing:1px}
+.sl h2{font-size:54px;line-height:1.25;font-weight:700;margin:0;color:#111827;display:flex;align-items:baseline;gap:24px}
+.sl h2 .gn{font-size:28px;font-weight:500;color:var(--c)}
+.bd{flex:1;display:flex;flex-direction:column;gap:20px;font-size:36px;line-height:1.45;min-height:0}
+.box{border:3px solid var(--c);border-radius:18px;padding:14px 26px;background:#fff}
+.box.g{border-color:#cbd5e1}
+.box.ok{border-color:#15803d}.box.no{border-color:#b91c1c}
+.box h3{font-size:36px;color:var(--c);font-weight:700;margin-bottom:4px}
+.box.ok h3{color:#15803d}.box.no h3{color:#b91c1c}
+.hl{color:var(--c);font-weight:700}
+.key{border-left:8px solid var(--c);padding:4px 0 4px 22px;font-weight:700}
+.warn{border:3px dashed #b91c1c;border-radius:14px;padding:8px 22px;color:#b91c1c;font-weight:700}
+.ul{list-style:none}
+.ul li{position:relative;padding-left:42px;margin:3px 0}
+.ul li::before{content:'';position:absolute;left:6px;top:.5em;width:14px;height:14px;border:3px solid var(--c);border-radius:50%}
+.ul.x li::before{content:'✘';border:none;color:#b91c1c;font-weight:700;top:0;width:auto;height:auto;left:2px}
+.ul.v li::before{content:'✔';border:none;color:#15803d;font-weight:700;top:0;width:auto;height:auto;left:2px}
+.steps{list-style:none;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;gap:18px;align-items:flex-start}
+.n{flex:none;width:50px;height:50px;border:3px solid var(--c);color:var(--c);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;margin-top:2px}
+table.t{border-collapse:collapse;width:100%;font-size:36px;line-height:1.35;background:#fff}
+table.t th{text-align:left;color:var(--c);border-bottom:3px solid var(--c);padding:6px 16px;font-weight:700;white-space:nowrap}
+table.t td{border-bottom:2px solid var(--line);padding:7px 16px;vertical-align:top}
+table.t.c th,table.t.c td{text-align:center;padding:6px 8px}
+table.t td.ok,.ck{color:#15803d;font-weight:700}
+table.t td.no,.cx{color:#b91c1c;font-weight:700}
+.grid{display:grid;gap:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.src{font-size:24px;color:var(--mute);margin-top:auto}
+.z{cursor:zoom-in}
+.flow{display:flex;align-items:stretch;gap:14px}
+.flow .box{flex:1;text-align:center}
+.flow .ar{align-self:center;font-size:44px;color:var(--c);font-weight:700}
+.big{font-size:44px;font-weight:700}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.lv .box{text-align:center;padding:14px 10px}
+.lv .s{font-size:48px;font-weight:700;color:var(--c);line-height:1.1}
+.lv .l{font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.chips .box{text-align:center;padding:14px 10px;font-weight:500}
+
+/* guess / reveal */
+.who{display:inline-block;font-size:28px;font-weight:700;color:var(--c);border-bottom:3px solid var(--c);margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:14px}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;text-align:left;font-size:36px;line-height:1.4;background:#fff;border:3px solid #cbd5e1;border-radius:16px;padding:8px 22px;cursor:pointer;color:inherit;width:100%;position:relative}
+.opt:hover{border-color:var(--c)}
+.opt .L{color:var(--c);font-weight:700;flex:none}
+.opt.sel{border-color:var(--c);outline:3px solid var(--c);outline-offset:3px}
+.opt.right{border-color:#15803d;outline:none}.opt.right .L{color:#15803d}
+.opt.wrong{border-color:#b91c1c;outline:none}.opt.wrong .L{color:#b91c1c}
+.opt .mk{white-space:nowrap;font-size:26px;font-weight:700;padding-top:6px}
+.opt.right .mk{color:#15803d}.opt.wrong .mk{color:#b91c1c}
+.rv{display:grid;grid-template-columns:1.62fr 1fr;gap:28px;flex:1;min-height:0}
+.rv .rvL{display:flex;flex-direction:column;gap:14px}
+.rv .rvR{display:flex;flex-direction:column;gap:18px;position:relative}
+.rv .opt{cursor:default;font-size:34px}
+.rv .q{font-size:36px;font-weight:700}
+.stampbtn{align-self:center;font-size:36px;font-weight:700;color:var(--c);background:#fff;border:3px solid var(--c);border-radius:999px;padding:10px 34px;cursor:pointer}
+.stampbtn:hover{transform:translateY(-2px)}
+.rv .stamp{position:absolute;right:70px;bottom:-56px;background:rgba(255,255,255,.88)}
+.stamp{align-self:center;width:150px;height:150px;border:7px double var(--c);border-radius:50%;color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);font-weight:700}
+.stamp .s1{font-size:46px;line-height:1}
+.stamp .s2{font-size:22px;margin-top:6px}
+.stamp.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(1.8) rotate(-30deg);opacity:0}to{transform:rotate(-12deg);opacity:1}}
+
+/* chrome */
+#tb{position:absolute;left:22px;bottom:14px;display:flex;gap:8px;z-index:20;opacity:.6;transition:opacity .2s}
+#tb:hover{opacity:1}
+#tb button{font-size:18px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:4px 12px;color:#374151;cursor:pointer}
+#tb button.on{border-color:#b91c1c;color:#b91c1c;font-weight:700}
+#pg{position:absolute;right:32px;bottom:16px;font-size:28px;color:var(--mute);z-index:20}
+#tabs{position:absolute;left:22px;right:22px;top:10px;height:44px;display:flex;align-items:center;gap:8px;z-index:20;background:rgba(255,255,255,.92);border-radius:999px;padding:0 10px;box-shadow:0 4px 16px rgba(15,23,42,.10)}
+#tabs .tt{font-size:22px;font-weight:700;color:#111827;border:none;background:none;cursor:pointer;padding:0 12px 0 6px;white-space:nowrap}
+#tabs .tab{font-size:18px;font-weight:700;border:2px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:3px 12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#tabs .tab .tn{width:22px;height:22px;border-radius:50%;border:2px solid var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+#tabs .tab.cur{background:var(--c);color:#fff}#tabs .tab.cur .tn{border-color:#fff}
+#tabs .tab .ok{font-size:15px}
+#tabs .sp{flex:1}
+#tabs .mapbtn{font-size:18px;font-weight:700;border:2px solid #334155;color:#334155;background:#fff;border-radius:999px;padding:3px 14px;cursor:pointer}
+#tabs .mapbtn.cur{background:#334155;color:#fff}
+
+/* overlays */
+.ov{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center}
+#zoomov{background:rgba(255,255,255,.94);cursor:zoom-out}
+#zoomov .zw{transform-origin:center center}
+#pass{background:rgba(17,24,39,.35)}
+.passbox{width:1260px;background:#fff;border-radius:24px;border:3px solid #334155;padding:30px 40px}
+.passbox h2{font-size:44px;font-weight:700;display:flex;align-items:baseline;gap:20px}
+.passbox h2 span{font-size:24px;color:var(--mute);font-weight:400}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px}
+.pc{border:3px solid var(--c);border-radius:18px;padding:12px 16px;height:190px;position:relative;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit}
+.pc .pn{font-size:22px;color:var(--c);font-weight:700}
+.pc .pt{font-size:28px;font-weight:700;line-height:1.25;margin-top:2px}
+.pc .ps{font-size:21px;color:var(--mute);margin-top:6px;line-height:1.4}
+.pc .ps b{font-weight:700}
+.pc .mini{position:absolute;right:12px;bottom:12px;width:74px;height:74px;border-radius:50%;border:3px dashed #d1d5db;display:flex;align-items:center;justify-content:center;font-size:20px;color:#9ca3af}
+.pc .mini.on{border:5px double var(--c);color:var(--c);font-weight:700;transform:rotate(-12deg);font-size:24px}
+.pc .rtag{display:inline-block;border:2px solid #b91c1c;color:#b91c1c;border-radius:999px;font-size:19px;padding:0 10px;font-weight:700;margin-top:6px}
+.passfoot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:22px;color:var(--mute)}
+.passfoot button{font-size:22px;border:2px solid #cbd5e1;background:#fff;border-radius:10px;padding:4px 16px;cursor:pointer;color:#374151}
+.passfoot button.danger{border-color:#b91c1c;color:#b91c1c}
+#laser{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ef4444;box-shadow:0 0 12px 5px rgba(239,68,68,.55);pointer-events:none;z-index:100;display:none}
+#spot{position:fixed;inset:0;pointer-events:none;z-index:99;display:none}
+body.laser,body.laser *{cursor:none!important}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="view"></div>
+  <div id="tabs"></div>
+  <div id="pg"></div>
+  <div id="tb">
+    <button data-act="map" title="M">地圖</button>
+    <button data-act="prev" title="←">‹ 上一頁</button>
+    <button data-act="next" title="→">下一頁 ›</button>
+    <button data-act="pass" title="P">學習護照</button>
+    <button data-act="laser" title="L">雷射筆</button>
+    <button data-act="spot" title="S">聚光燈</button>
+    <button data-act="fs" title="F">全螢幕</button>
+  </div>
+</div>
+<div id="laser"></div>
+<div id="spot"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ helpers ============ */
+const ul=(a,c='')=>`<ul class="ul ${c}">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const steps=a=>`<ol class="steps">${a.map((x,i)=>`<li><span class="n">${i+1}</span><div>${x}</div></li>`).join('')}</ol>`;
+const key=x=>`<div class="key">${x}</div>`;
+const warn=x=>`<div class="warn">${x}</div>`;
+const box=(x,c='')=>`<div class="box z ${c}">${x}</div>`;
+const tbl=(h,rows,c='')=>`<table class="t z ${c}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(d=>{if(d==='✓')return '<td class="ok">✓</td>';if(d==='✗')return '<td class="no">✗</td>';return `<td>${d}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+const grid=(n,items)=>`<div class="grid" style="grid-template-columns:repeat(${n},1fr)">${items.join('')}</div>`;
+const src=x=>`<div class="src">${x}</div>`;
+
+/* ============ content ============ */
+const STOPS=[
+{name:'出發',title:'學習目標',c:'#334155',slides:[
+ {t:'本單元學習目標',h:steps([
+  '說明社區認知篩檢的目的與<span class="hl">「篩檢≠診斷」</span>',
+  '依標準指導語施測<span class="hl">四份</span>認知評估工具',
+  '正確記錄與計分，<span class="hl">表單不留空白</span>',
+  '判讀結果，以合宜方式說明與轉介'])+key('七關依序走：每關先猜一題，講完揭曉、蓋章通關')}
+]},
+
+{name:'認識認知與失智',c:'#0f766e',sub:'老化 vs 失智・十大警訊',
+ guess:{scene:'媳婦說：「媽最近常找不到鑰匙，不過過一下，她自己就想起來放在哪了。」',q:'這比較像哪一種情況？',
+  opts:['正常老化的健忘','已經是失智症','一定是阿茲海默症'],ans:0,
+  why:'事後自己想得起來、生活大致能獨立，比較像正常老化。失智是整件事忘記、提醒也想不起來，而且影響生活。評估時要問「和以前比，有沒有改變」。'},
+ slides:[
+ {t:'認知功能包含哪些能力？',h:grid(5,[
+  ['記憶','學習並保留新的資訊'],['定向力','知道時間、地點、人物'],['注意力','專注並維持在作業上'],['語言','找字、命名、說話流暢'],['執行功能','計畫、判斷、解決問題']
+  ].map((x,i)=>box(`<div class="n" style="margin:0 auto 8px">${i+1}</div><h3 style="text-align:center">${x[0]}</h3><div style="text-align:center">${x[1]}</div>`)))
+  +key('社區篩檢第五站評估：記憶、定向、語言流暢，以及認知對日常生活的影響')},
+ {t:'正常老化與失智症的差別',h:tbl(['正常老化','失智症'],[
+  ['偶爾忘記，事後會想起來','忘了整件事，提醒也想不起'],
+  ['日常生活大致可以獨立','影響工作與日常生活'],
+  ['知道自己記性變差','常不自覺，或否認有問題'],
+  ['改變緩慢、相對穩定','持續且逐漸惡化']])+key('評估時要問的是：「和以前比較，有沒有改變？」')},
+ {t:'記憶力不好，就是失智症嗎？',h:box('<span class="hl">失智症</span>是一群症狀的組合（症候群），由各種影響記憶、思考、行為和日常生活能力的大腦病症導致。','g')
+  +`<div class="two">${box('<h3>老化</h3>'+ul(['突然忘記某事，但事後會想起來','記憶測試可能記不全測試中的物品']))}${box('<h3>失智</h3>'+ul(['自己說過的話、做過的事，完全忘記','記憶測試時，忘記自己做過測試']))}</div>`},
+ {t:'什麼原因會造成失智症？',h:`<div class="chips">${['大腦不正常萎縮','頭部創傷','中風','帕金森氏症','糖尿病','高血壓','酗酒','憂鬱症','營養不良'].map(x=>box(x)).join('')}</div>`},
+ {t:'失智症有哪些類型？',h:grid(2,[
+  box('<h3>阿茲海默症</h3>海馬迴退化；記憶、認知、行為改變，生活需他人協助'),
+  box('<h3>血管型</h3>中風或腦血管病變造成；預防再次中風可減緩惡化'),
+  box('<h3>額顳葉型</h3>年輕型失智症之一；認知、情緒、行為改變，伴隨語言障礙'),
+  box('<h3>路易氏體</h3>視幻覺、錯覺；有類似巴金森氏症的動作症狀')])},
+ {t:'失智症十大警訊',h:`<div class="two" style="gap:10px 40px">${[
+  '記憶減退影響到生活','計劃事情或解決問題有困難','無法勝任原本熟悉的事務','對時間、地點感到混淆','有困難理解視覺影像和空間關係',
+  '言語表達或書寫出現困難','東西擺放錯亂且失去回頭尋找的能力','判斷力變差或減弱','從職場或社交活動中退出','情緒和個性的改變'
+  ].map((x,i)=>`<div style="display:flex;gap:16px;align-items:flex-start"><span class="n">${i+1}</span><div>${x}</div></div>`).join('')}</div>`+src('資料來源：衛生福利部國民健康署')}
+]},
+
+{name:'篩檢與施測準備',c:'#1d4ed8',sub:'篩檢≠診斷・溝通與計分',
+ guess:{scene:'你到阿嬤家施測，客廳電視開著，媳婦坐在旁邊。',q:'開口第一句，哪一句最合適？',
+  opts:['「阿嬤，我們今天來幫您做失智篩檢。」','「阿嬤，我們來做個腦力健診。先看一下助聽器有戴好嗎？」','直接問：「阿嬤，今天是幾月幾號？」'],ans:1,
+  why:'用「腦力健診」，避免說「失智篩檢」。開始前先確認眼鏡、助聽器，說明目的、取得同意；電視也要先關小聲，減少干擾。'},
+ slides:[
+ {t:'社區篩檢的定位：篩檢不等於診斷',h:`<div class="flow">${box('<h3>社區篩檢</h3>我們做的事')}<div class="ar">→</div>${box('<h3>轉介</h3>提供資源與建議')}<div class="ar">→</div>${box('<h3>專科診斷</h3>醫師確診與治療')}</div>`
+  +ul(['目的：早期發現、早期轉介，讓長輩與家人提早規劃','篩檢工具簡短，結果會受教育程度、聽力、情緒影響'])+warn('篩檢異常≠失智症。不可對長輩說「您失智了」')},
+ {t:'四份工具總覽',h:tbl(['工具','評估重點','回答者','結果呈現'],[
+  ['AD-8','近期認知與功能改變','家屬或長輩','≥2 分需再評估'],
+  ['語言學習記憶測驗','學習與延遲記憶','長輩','三次回憶，各 /9'],
+  ['腦適能測驗','定向、記憶、流暢','長輩','≤9 分疑似'],
+  ['CDR','認知與日常功能分級','長輩＋家屬','分級 0–3']])+key('四份互相補充：一份看「改變」，三份看「表現」與「功能」')},
+ {t:'施測前準備：環境與長輩',h:grid(3,[
+  '安靜、光線充足，減少旁人干擾','面對面坐，與長輩視線同高','確認眼鏡、助聽器是否配戴','先寒暄、自我介紹，建立信任','用「腦力健診」，避免說「失智篩檢」','說明目的並取得同意，確認身體是否不適'
+  ].map((x,i)=>box(`<div class="n" style="margin-bottom:6px">${i+1}</div>${x}`)))},
+ {t:'施測時的溝通原則',h:`<div class="two">${box('<h3>要這樣做</h3>'+ul(['語速放慢、咬字清楚','可用台語或長輩習慣的說法','照實記錄長輩說的話','肯定努力：「您很認真」'],'v'),'ok')}${box('<h3>不要這樣做</h3>'+ul(['暗示或提示答案','糾正長輩的錯誤','露出驚訝或批評的表情','催促長輩，或讓家屬代答'],'x'),'no')}</div>`+key('同一組員全程使用一致的指導語')},
+ {t:'計分五原則：避免落錯分',h:steps([
+  '<span class="hl">當場記錄</span>：邊聽邊打 ✓／✗，不憑記憶事後補',
+  '只記長輩<span class="hl">「實際說出」</span>的答案，不猜、不補',
+  '<span class="hl">每一格都要填</span>：沒答對也要寫 0 或 ✗',
+  '不確定怎麼給分：先照實寫下原話，再請教老師',
+  '算完再檢查：加總、分母、對應的欄位'])},
+ {t:'建議施測順序',h:steps([
+  '說明目的、取得同意（腦力健診）','語言學習記憶：試驗 1 → 30 秒回憶','按下計時器，開始計時 <span class="hl">10 分鐘</span>','等待期間：CDR 訪談、AD-8（問家屬）','10 分鐘到：延遲回憶','腦適能測驗'])
+  +warn('等待 10 分鐘期間，避免進行其他「記詞語」的作業')}
+]},
+
+{name:'AD-8',c:'#7c3aed',sub:'和以前比，有沒有改變',
+ guess:{scene:'媳婦說：「媽從年輕到現在都不會用手機。」',q:'AD-8 第 4 題「學用器具有困難」怎麼記？',
+  opts:['記 1 分，因為她不會用','記 0 分，因為沒有「改變」','記 0.5 分'],ans:1,
+  why:'AD-8 問的是「和一、兩年前比，有沒有改變」。一直都不會，表示沒有改變，記 0 分。AD-8 每題只有 0 或 1 分，沒有 0.5。'},
+ slides:[
+ {t:'AD-8 極早期失智症篩檢量表',h:`<div class="two" style="grid-template-columns:1.5fr 1fr">${ul(['共 8 題，回答「是，有改變」或「不是／不知道」','重點在<span class="hl">「和以前相比有沒有改變」</span>','可問熟悉長輩的家屬，也可問長輩本人','結果僅供初步篩檢，不代表診斷'])}<div style="display:flex;flex-direction:column;gap:20px">${box('<div class="big hl">≥ 2 分</div>建議接受專科醫師進一步評估')}${box('每題「是」＝ <span class="hl">1 分</span>','g')}</div></div>`},
+ {t:'AD-8 八個題目',h:`<div class="two" style="gap:14px 40px">${['判斷力變差（如被詐騙）','對活動、嗜好興趣降低','重複相同問題、故事和陳述','學用器具有困難','忘記正確的年和月','處理複雜財務有困難','記不住約會時間','持續有思考與記憶問題'].map((x,i)=>`<div style="display:flex;gap:16px;align-items:flex-start"><span class="n">${i+1}</span><div>${x}</div></div>`).join('')}</div>`},
+ {t:'AD-8 的問法與判斷重點',h:box('<span class="hl">問法：</span>「和一、兩年前比起來，他是不是比較容易……？」')
+  +ul(['一直都不會用手機 → 沒有「改變」，記 0 分','腿痛所以少出門 → 行動因素，第 2 題記 0 分','家屬不確定 → 選「不知道」，記 0 分','例子可以舉，但不要替對方回答'])
+  +warn('訪問家屬時，避免在長輩面前逐題討論其退化')}
+]},
+
+{name:'語言學習記憶',c:'#c2410c',sub:'9 個詞・30 秒・10 分鐘',
+ guess:{scene:'30 秒回憶時，阿嬤說了「草莓、帽子」就停下來：「想不起來了。」',q:'你可以怎麼做？',
+  opts:['提醒她：「還有水果喔。」','提醒她：「有一個是『飛』開頭的。」','不給提示，記下說出的 2 個，其餘打 ✗'],ans:2,
+  why:'不可給任何提示（類別、第一個字都不行）。只記實際說出的詞，想不起來的格子打 ✗，不可空白。這次 30 秒回憶得 2/9。'},
+ slides:[
+ {t:'中文版語言學習記憶測驗：架構',h:grid(3,[['水果類','草莓　鳳梨　楊桃'],['衣物類','帽子　毛衣　皮帶'],['交通工具','輪船　火車　飛機']].map(x=>box(`<h3>${x[0]}</h3>${x[1]}`)))
+  +key('3 類 × 3 詞 ＝ 9 個詞')
+  +tbl(['時間點','做法','計分'],[['試驗 1','唸 9 個詞 → 自由回憶','/9'],['30 秒','延遲回憶，不再唸詞','/9'],['10 分鐘','延遲回憶，不再唸詞','/9']])},
+ {t:'施測步驟',h:steps([
+  '說明：「我會唸一些東西的名稱，請仔細聽」','固定順序、約每秒 1 個詞，唸完 9 個詞（全組統一）','唸完後，請長輩盡量說出記得的詞（試驗 1，順序不拘）','隔 30 秒，再請長輩回憶一次（不再唸詞）','10 分鐘後，再請長輩回憶一次（不再唸詞）'])
+  +key('本次社區實作：只施測「試驗 1 → 30 秒 → 10 分鐘」')},
+ {t:'指導語示範',h:box('<h3>試驗 1</h3>「我現在要唸一些東西的名稱給您聽，請仔細聽。唸完後，請把記得的盡量說出來，順序沒關係。」')
+  +`<div class="two">${box('<h3>30 秒後</h3>「剛才請您記的那些東西，現在還記得哪些？」')}${box('<h3>10 分鐘後</h3>「剛才請您記的那些東西，現在還記得哪些？」')}</div>`
+  +warn('不給任何提示（例如類別、第一個字）')},
+ {t:'記錄與計分',h:ul(['說出打 <span class="ck">✓</span>，沒說打 <span class="cx">✗</span>','表單<span class="hl">不可空白</span>','同一詞重複說，只算一次','清單外的詞不計分，可旁註','每欄合計，填入 ／9'])
+  +box('長輩拒答：勾選<span class="hl">「長輩因個人因素拒絕回答」</span>','g')},
+ {t:'計分示範',h:tbl(['','草莓','鳳梨','楊桃','帽子','毛衣','皮帶','輪船','火車','飛機','分數'],[
+  ['試驗1','✓','✗','✗','✓','✗','✓','✗','✓','✗','<b>4/9</b>'],
+  ['30秒','✓','✓','✗','✓','✗','✓','✗','✓','✗','<b>5/9</b>'],
+  ['10分','✓','✗','✗','✓','✗','✗','✗','✓','✗','<b>3/9</b>']],'c')
+  +ul(['每一欄各自加總','試驗 1 → 30 秒：看短時間後還記得多少','10 分比 30 秒掉很多：延遲回憶差'])},
+ {t:'常見錯誤',h:ul(['提示類別或第一個字（例如「還有水果嗎？」）','不照固定順序唸，每人各唸各的','唸太快，或特別強調某些詞','忘記計時：30 秒、10 分鐘的時間不準','表格留白，事後補填'],'x')+key('當場記錄、當場計分')},
+ {t:'落分疑問怎麼處理？',h:tbl(['情境','建議處理'],[
+  ['長輩重複說同一個詞','只算 1 次，旁註重複'],['說了清單以外的詞','不計分，旁邊註記'],['說了又自己更正','以最後的答案為準'],['長輩說「想不起來」','該格 ✗，不可空白']])
+  +key('不確定時：先寫下原話，不要自己猜，下課問老師')}
+]},
+
+{name:'腦適能測驗',c:'#15803d',sub:'滿分 16・≤9 疑似',
+ guess:{scene:'思考流暢一分鐘，阿嬤說了：狗、貓、牛、雞、豬、羊、狗、龍。',q:'這一題得幾分？',
+  opts:['2 分','1 分','0 分'],ans:1,
+  why:'雞不是四隻腳、龍不存在、狗重複只算一次。有效的是狗、貓、牛、豬、羊，共 5 個；5–8 個得 1 分。'},
+ slides:[
+ {t:'腦適能測驗（台灣臨床失智症學會）',h:grid(4,[['4','定向力'],['5','訊息登錄'],['2','思考流暢'],['5','訊息回憶']].map(x=>box(`<div class="big hl" style="text-align:center">${x[0]}</div><div style="text-align:center">${x[1]}</div>`)))
+  +`<div class="two">${box('滿分 <span class="hl">16 分</span>；切分點 9／10<br><span class="hl">≤ 9 分為疑似</span>')}${box(ul(['對輕度以上失智：敏感度 92%、特異度 87%','版權屬學會，使用前需申請授權']),'g')}</div>`},
+ {t:'定向力與訊息登錄',h:`<div class="two">${box('<h3>定向力（4 分）</h3>'+ul(['問年、月、日、星期，各 1 分','民國或西元皆可','施測前先確認當天日期','不可看手機或月曆']))}${box('<h3>訊息登錄（5 分）</h3><div class="hl" style="margin-bottom:4px">牙齒、毛線、教堂、菊花、紅色</div>'+ul(['只記「第一次」答對數','沒全對要再教，最多教 4 次','目的：確定有記進去']))}</div>`+key('教到會，是為了後面的「訊息回憶」')},
+ {t:'思考流暢：四隻腳的動物',h:`<div class="two" style="grid-template-columns:.9fr 1.1fr">${tbl(['一分鐘說出','得分'],[['≥ 9 個','2 分'],['5–8 個','1 分'],['< 5 個','0 分']])}${ul(['準確計時整整 1 分鐘','不存在的動物不算（龍、麒麟）','不是四隻腳不算（雞、鴨、鳥）','重複說的只算一次','邊聽邊寫下，最後再數'])}</div>`
+  +key('長輩停下來時可說：「還有嗎？」但不可舉例')},
+ {t:'訊息回憶與總分判讀',h:ul(['請長輩回想剛才的五個詞，每個 1 分','不提示、不給線索','四部分相加 ＝ 總分（滿分 16 分）'])
+  +`<div class="two">${box('<h3>0 – 9 分</h3>疑似認知障礙，建議轉介進一步評估')}${box('<h3>10 – 16 分</h3>未達切分點，可定期追蹤','g')}</div>`
+  +key('教育程度低、聽力差、情緒低落，都可能讓分數偏低')},
+ {t:'計分速查表',h:tbl(['部分','怎麼給分','落分提醒'],[
+  ['定向力','年、月、日、星期各 1 分（共 4）','民國或西元皆可'],
+  ['訊息登錄','第一次答對的個數（共 5）','教導後才對，不算'],
+  ['思考流暢','≥9 個＝2；5–8 個＝1；<5 個＝0','計時 1 分鐘，只算有效動物'],
+  ['訊息回憶','答對的個數（共 5）','不提示'],
+  ['總分','4＋5＋2＋5＝16','≤9 分疑似，建議轉介']])},
+ {t:'指導語示範',h:tbl(['部分','指導語'],[
+  ['定向力','「我們來做個腦力健診。請問今天是幾年、幾月、幾日、星期幾？」'],
+  ['訊息登錄','「請跟著我說這五個詞：牙齒、毛線、教堂、菊花、紅色。等一下會再請您說。」'],
+  ['思考流暢','「請說出四隻腳的動物，越多越好，我會計時一分鐘。」'],
+  ['訊息回憶','「剛剛請您記的五個詞，是哪五個？」']])},
+ {t:'認識新版：BHT-7',h:ul(['2026 年 3 月由台灣臨床失智症學會、台灣老年精神醫學會發布','以腦適能為基礎改良，更能偵測輕度認知障礙（MCI）','測試 1,090 人，表現略優於 MoCA，施測時間較短','切截值受教育程度影響，需依教育程度參考'])
+  +key('本次實作使用原版腦適能，切分點 9／10；BHT-7 需向學會申請量表與手冊')+src('資料來源：台灣老年精神醫學會公告（2026/3/28）')}
+]},
+
+{name:'CDR',c:'#be123c',sub:'六類別・整體分數判定',
+ guess:{scene:'阿嬤說「我都記得啦，沒問題」，可是聊天時同一件事問了三次。媳婦說她這個月忘了兩次回診，提醒了也想不起來有約。',q:'CDR「記憶」這一項比較接近幾分？',
+  opts:['0 分：照阿嬤自己說的','0.5 分','1 分'],ans:2,
+  why:'照看到、聽到、核對到的評分，不照「我都記得」。近期的事記不住、提醒也想不起來，已影響生活（錯過回診），是 1 分。0.5 是自己補得回來，1 是要別人幫他補。'},
+ slides:[
+ {t:'臨床失智症評分（CDR）是什麼？',h:ul(['評估 6 個類別，每類給 0、0.5、1、2、3 分','半結構式訪談：多問「例子」再判斷','對象：長輩本人＋熟悉長輩的家屬','用來判斷失智嚴重程度'])
+  +warn('只評「認知退化造成」的改變；單純因中風、關節痛等身體失能，不算在內')},
+ {t:'CDR 的六個類別',h:`<div class="two">${box('<h3>認知面</h3>'+ul(['<span class="hl">記憶（主要類別）</span>','定向感','判斷力與問題解決']))}${box('<h3>功能面</h3>'+ul(['社區事務','居家與嗜好','個人照護']))}</div>`+key('記憶是「主要類別」，其餘五項為次要類別')},
+ {t:'分數等級：以「記憶」為例',h:`<div class="lv">${[['0','無','沒有或輕微健忘'],['0.5','可能失智','經常輕度遺忘（良性健忘）'],['1','輕度','近事記憶減退，影響日常'],['2','中度','只記得很熟的事，新事很快忘'],['3','重度','只剩片段記憶']].map(x=>box(`<div class="s">${x[0]}</div><div class="l">${x[1]}</div><div>${x[2]}</div>`)).join('')}</div>`+key('其他類別請對照表單上的描述給分')},
+ {t:'CDR 訪談：可以這樣問',h:tbl(['類別','提問範例'],[
+  ['記憶','最近常忘記東西，或剛說過的話嗎？'],['定向感','會搞錯日期嗎？到不熟的地方會迷路嗎？'],['判斷力','接到詐騙電話、找錯錢時會怎麼處理？'],
+  ['社區事務','買菜、去廟裡或活動中心，能自己去嗎？'],['居家與嗜好','家事和以前喜歡做的事，還有在做嗎？'],['個人照護','穿衣、洗澡、上廁所要人提醒或幫忙嗎？']])},
+ {t:'0.5 和 1 怎麼分？',h:box('<div class="big" style="line-height:1.4"><span class="hl">0.5</span> 是他自己補得回來；<br><span class="hl">1</span> 是要別人幫他補。</div>')
+  +box('<h3>例：這樣下 0.5</h3>記得有聚餐，但誰去了、在哪家店講不太出來，提示後才想起一部分；平常也經常這樣。','g')
+  +key('想一下才答對是正常的，不算 0.5')},
+ {t:'每問一題，再追問三句',h:steps(['「多常這樣？」——偶爾一次不算','「後來怎麼辦？是您自己想辦法，還是有人幫忙？」','「跟您以前比呢？」'])
+  +warn('因為身體的關係（膝蓋痛、眼睛看不清楚）才不做，不算進分數')
+  +key('聊得很順不代表沒問題：1 分的長者跟不熟的人聊天，常看起來很正常')},
+ {t:'長輩說「我都會」時，怎麼找證據？',h:box('先降低防衛：「很多人到這個年紀，會有點容易忘東忘西，您有沒有這樣？」','g')
+  +grid(2,[box('<h3>一、請他講細節</h3>不要問「會不會」，請他說時間、數量、地點'),box('<h3>二、請他做給你看</h3>看月曆說今天幾號、拿藥袋說明怎麼吃'),box('<h3>三、看環境找線索</h3>過期食物、沒拆的帳單、燒焦的鍋子'),box('<h3>四、注意談話本身</h3>重複問、說不出名稱、一問細節就轉移話題')])},
+ {t:'請他講細節：換個問法',h:tbl(['不要這樣問','改這樣問'],[
+  ['「您會自己吃藥嗎？」','「藥早上吃幾顆？可以拿給我看嗎？」'],
+  ['「您會自己繳費嗎？」','「上次繳電費是什麼時候？在哪裡繳？」'],
+  ['「您會自己煮飯嗎？」','「今天早上吃什麼？昨天晚餐煮什麼？」'],
+  ['「您會自己去看醫生嗎？」','「最近一次看哪一科？醫生怎麼說？」']])+key('講不出細節，或和看到的不一樣，就要注意')},
+ {t:'怎麼評分才正確？',h:ul(['照你看到、聽到、測到的評分，<span class="hl">不照「我都會」</span>','說的和看到的不一樣時，以看到的為準，並寫下來','沒辦法觀察、也沒人可問：寫「只有長者自述，資料不足」，給暫定分數','不因「沒問題」就給 0，也不只憑猜測就給 1'])
+  +warn('看到瓦斯沒關、走失、藥吃錯、被騙錢：評估當天就告訴老師或機構')},
+ {t:'記憶：聽到這樣是 0.5 還是 1？',h:box('<span class="hl">問：</span>「上個月有沒有出去玩或參加活動？去了哪裡？」','g')
+  +`<div class="two">${box('<h3>0.5</h3>「有，跟朋友去日月潭。住哪裡、還有誰去，我想不起來。」問「阿美是不是也有去？」才說「對對，阿美有去」。')}${box('<h3>1</h3>「沒有啊，哪有去。」<br>（據點說他上週才參加中秋活動）')}</div>`
+  +key('長者說「沒有」時，向他人核對最能分出 1 分')},
+ {t:'CDR 整體分數怎麼判定？',h:steps(['≥3 項次要分數與記憶（M）相同 → CDR ＝ M','3 項次要分數高於 M、2 項低於 M → CDR ＝ M','其他情況：看過半數次要分數落在哪個等級','無法決定時，選最接近 M 的分數'])
+  +key('有疑義時：組內討論、請教老師後再填，不要猜')},
+ {t:'CDR 判定的特殊情況',h:steps(['M＝0，且 ≥2 項次要分數＞0 → CDR ＝ 0.5','M＝0.5，且 ≥3 項次要分數 ≥1 → CDR ＝ 1','M＞0，且過半數次要分數＝0 → CDR ＝ M','2 項次要＜M、2 項＞M、1 項＝M → CDR ＝ M'])
+  +key('分數落在兩個等級之間時，選較嚴重的分數')},
+ {t:'CDR 計分示範',h:`<div class="two" style="grid-template-columns:1.1fr 1fr">${tbl(['類別','分數'],[['<span class="hl">記憶（M）</span>','<b>1</b>'],['定向感','1'],['判斷力與問題解決','1'],['社區事務','0.5'],['居家與興趣','1'],['個人照護','0']])}${box('<h3>怎麼算？</h3>'+ul(['M ＝ 1','定向、判斷、居家＝1，共 3 項與 M 同分','整體 CDR ＝ <span class="hl">1</span>']))}</div>`
+  +key('先找 M，再數有幾項次要分數與它相同；不是六項相加')}
+]},
+
+{name:'結果與轉介',c:'#b45309',sub:'說明方式・轉介資源',
+ guess:{scene:'阿嬤的 AD-8 得 3 分、腦適能得 8 分。',q:'結束時，怎麼跟阿嬤和媳婦說最合適？',
+  opts:['「阿嬤，您失智了，要趕快去吃藥。」','「今天有幾項比較吃力，建議找醫師做更完整的檢查，可以去記憶門診。」','「分數有點低，不過老了都這樣，不用擔心。」'],ans:1,
+  why:'AD-8 ≥2、腦適能 ≤9，都需要轉介。篩檢不等於診斷：不當場下診斷，也不輕描淡寫，用「建議找醫師做更完整的檢查」說明，並提供轉介資源。'},
+ slides:[
+ {t:'四份工具計分總整理',h:tbl(['工具','單題給分','總分範圍','注意結果'],[
+  ['AD-8','有改變＝1，其餘＝0','0–8','≥2 分'],['語言學習記憶','說出一個詞＝1','每次 0–9','看三次變化'],['腦適能','見計分速查表','0–16','≤9 分'],['CDR','六類各 0–3','整體 0–3','≥0.5']])
+  +key('期末實作前：每人帶一份速查表，邊問邊對照')},
+ {t:'結果處理',h:tbl(['工具','需要注意的結果','處理'],[['AD-8','≥ 2 分','建議專科進一步評估'],['腦適能','≤ 9 分','疑似，建議轉介'],['CDR','≥ 0.5','可能或已有失智，需追蹤']])
+  +warn('不當場下診斷；以「建議找醫師做更完整的檢查」說明')},
+ {t:'轉介資源',h:grid(3,[box('<h3>失智共同照護中心</h3>確診前後的個案管理與資源連結'),box('<h3>醫院記憶門診</h3>神經科／精神科'),box('<h3>長照專線</h3><div class="big hl">1966</div>')])
+  +box('<span class="hl">可以這樣說：</span>「今天有幾項做起來比較吃力，建議找醫師做更完整的檢查，比較安心。」','g')},
+ {t:'施測倫理與記錄原則',h:grid(2,[box('<h3>1 知情同意</h3>說明目的，長輩同意才施測'),box('<h3>2 保護隱私</h3>不在人群中施測，資料不外流'),box('<h3>3 尊重拒答</h3>勾選「拒絕回答」，不勉強'),box('<h3>4 不可空白</h3>0 分或 ✗ 也要填寫')])
+  +key('長輩答不出來而沮喪時，先安撫、肯定，再繼續')},
+ {t:'參考資料',h:`<div style="font-size:28px;line-height:1.55">${ul([
+  'Galvin, J. E., et al. (2005). The AD8. <i>Neurology, 65</i>, 559–564.（中文版：楊淵韓、劉景寬）',
+  '台灣臨床失智症學會（2016）。腦適能測驗（2016 年 1 月 16 日版）。',
+  'Morris, J. C. (1993). The Clinical Dementia Rating (CDR). <i>Neurology, 43</i>, 2412–2414.',
+  'SmartBeb（2023）。臨床失智量表（CDR）。smartbeb.com.tw/article/Disability/id/1031',
+  '台大醫院神經部。CDR 訪談表單。ntuh.gov.tw/neur/Fpage.action?fid=4335',
+  '衛生福利部國民健康署。失智症十大警訊。',
+  '亞洲大學社會責任實踐計畫：高齡者周全性健康評估，第五站表單。'])}</div>`}
+]}
+];
+
+/* map positions (stage px) */
+const POS=[[250,668],[440,560],[330,392],[565,268],[830,372],[1070,262],[1235,440],[1005,610]];
+const ICON=['🚩','🧠','📋','👪','🍓','🐕','🔍','🏥'];
+let carK=0,driving=false,lens=null;
+
+/* ============ state ============ */
+const LS='cogmap-1116-v1';
+let st={guess:{},stamp:{}};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&s.guess)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+
+/* build slide lists */
+STOPS.forEach((s,k)=>{
+  s.list=[];
+  if(s.guess)s.list.push({kind:'guess'});
+  s.slides.forEach(x=>s.list.push({kind:'c',t:x.t,h:x.h}));
+  if(s.guess)s.list.push({kind:'reveal'});
+});
+const FLAT=[];STOPS.forEach((s,k)=>s.list.forEach((x,i)=>FLAT.push([k,i])));
+const gnum=(k,i)=>FLAT.findIndex(f=>f[0]===k&&f[1]===i)+1;
+
+let pos={mode:'map',hl:0};
+let justStamped=-1;
+
+const $=s=>document.querySelector(s);
+const view=$('#view'),stage=$('#stage');
+
+/* ============ 3D island world (three.js r128) ============ */
+const WPOS=[[-6.2,-7.0],[-7.9,-2.6],[-7.6,2.6],[-4.4,6.6],[-0.3,7.9],[4.4,6.6],[7.8,1.8],[6.2,-5.0]];
+const SHORT=['出發','認知與失智','施測準備','AD-8','語言學習記憶','腦適能','CDR','結果與轉介'];
+const MAPITEMS={
+ 0:[['本單元學習目標',0]],
+ 1:[['認知能力有哪些',0],['老化 vs 失智',1],['原因與類型',3],['十大警訊',5]],
+ 2:[['篩檢 ≠ 診斷',0],['四份工具總覽',1],['施測準備與溝通',2],['計分與施測順序',4]],
+ 3:[['AD-8 是什麼',0],['八個題目',1],['問法與判斷重點',2]],
+ 4:[['測驗架構',0],['步驟與指導語',1],['計分示範',4],['常見錯誤',5]],
+ 5:[['四個部分',0],['思考流暢',2],['計分速查表',4],['新版 BHT-7',6]],
+ 6:[['六類別與等級',1],['0.5 和 1 怎麼分',4],['長輩說「我都會」',6],['整體分數判定',10]],
+ 7:[['計分總整理',0],['結果處理與轉介',1],['施測倫理',3]]
+};
+/* board boxes: [x,y,w,side] side: L,R,B */
+const BOARD={1:[22,66,300,'L'],2:[22,290,300,'L'],3:[22,514,300,'L'],4:[372,618,330,'B'],5:[738,618,330,'B'],6:[1118,290,300,'R'],7:[1118,66,300,'R']};
+const W={ok:false,fail:false,running:false,stopK:null};
+let SCALE=1;
+
+function wInit(){
+  if(W.ok)return true;if(W.fail)return false;
+  if(!window.THREE){W.fail=true;return false}
+  try{wBuild();W.ok=true;stage.classList.add('has3d');return true}
+  catch(e){console.warn('3D off',e);W.fail=true;const c=document.getElementById('world');if(c)c.remove();return false}
+}
+function wResize(){if(!W.r)return;W.r.setPixelRatio(Math.min(2,(window.devicePixelRatio||1)*SCALE));W.r.setSize(1440,810,false)}
+
+function wBuild(){
+  const T=THREE;
+  const cv=document.createElement('canvas');cv.id='world';stage.insertBefore(cv,stage.firstChild);
+  const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+  W.r=r;wResize();
+  const sc=new T.Scene();W.sc=sc;
+  const cam=new T.PerspectiveCamera(30,1440/810,0.1,300);W.cam=cam;
+  sc.add(new T.HemisphereLight(0xffffff,0x9fd08f,0.62));sc.add(new T.AmbientLight(0xffffff,0.12));
+  const dl=new T.DirectionalLight(0xfff4e0,0.72);dl.position.set(10,20,9);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);
+  Object.assign(dl.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:70});dl.shadow.bias=-0.0008;sc.add(dl);
+  const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.9,metalness:0},o||{}));
+  const add=(m,cast,recv)=>{m.castShadow=!!cast;m.receiveShadow=!!recv;sc.add(m);return m};
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+
+  /* water, foam, island */
+  const water=new T.Mesh(new T.CircleGeometry(90,72),M(0x8ccfec,{roughness:.4,flatShading:false}));water.rotation.x=-Math.PI/2;water.position.y=-0.45;add(water,0,1);
+  const foam=new T.Mesh(new T.RingGeometry(10.9,11.6,72),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));foam.rotation.x=-Math.PI/2;foam.position.y=-0.43;sc.add(foam);W.foam=foam;
+  const foam2=new T.Mesh(new T.RingGeometry(12.2,12.45,72),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));foam2.rotation.x=-Math.PI/2;foam2.position.y=-0.43;sc.add(foam2);W.foam2=foam2;
+  add(new T.Mesh(new T.CylinderGeometry(10.5,11.1,0.7,44),M(0xf4dfa8)),0,1).position.y=-0.15;
+  const grass=add(new T.Mesh(new T.CylinderGeometry(9.7,10.15,0.8,44),M(0xa9dc95)),0,1);grass.position.y=0.2;
+  // a few darker grass patches
+  for(let i=0;i<9;i++){const a=rnd()*6.28,d=rnd()*5;const p=add(new T.Mesh(new T.CylinderGeometry(1+rnd()*1.2,1.2+rnd()*1.2,0.05,9),M(0x96d083)),0,1);p.position.set(Math.cos(a)*d,0.61,Math.sin(a)*d)}
+
+  /* road */
+  const P=WPOS.map(([x,z])=>new T.Vector3(x,0.61,z));
+  const curve=new T.CatmullRomCurve3(P,false,'centripetal');W.curve=curve;
+  function ribbon(w,y,color,n){n=n||480;const pos=[],idx=[];
+    for(let i=0;i<=n;i++){const u=i/n,p=curve.getPointAt(u),t=curve.getTangentAt(u);let nx=-t.z,nz=t.x;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+      pos.push(p.x+nx*w/2,y,p.z+nz*w/2,p.x-nx*w/2,y,p.z-nz*w/2);if(i<n){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+    return add(new T.Mesh(g,M(color,{flatShading:false,side:T.DoubleSide})),0,1)}
+  ribbon(1.5,0.612,0xdccfb0);ribbon(1.18,0.622,0xfbf5e8);
+  const L=curve.getLength(),nd=Math.floor(L/0.7);
+  const dashG=new T.BoxGeometry(0.07,0.02,0.32),dashM=M(0xf5b301,{flatShading:false});
+  for(let i=1;i<nd;i++){const u=i/nd,p=curve.getPointAt(u),t=curve.getTangentAt(u);const d=new T.Mesh(dashG,dashM);d.position.set(p.x,0.635,p.z);d.rotation.y=Math.atan2(t.x,t.z);sc.add(d)}
+  const samples=[];for(let i=0;i<=300;i++)samples.push(curve.getPointAt(i/300));
+  const nearRoad=(x,z,m)=>samples.some(p=>Math.hypot(p.x-x,p.z-z)<m);
+  // stop params
+  W.uK=P.map(pt=>{let best=0,bd=1e9;for(let i=0;i<=1000;i++){const q=curve.getPointAt(i/1000);const d=q.distanceToSquared(pt);if(d<bd){bd=d;best=i/1000}}return best});
+
+  /* stop pads and signs */
+  W.signTop=[];const occupied=[];
+  WPOS.forEach(([x,z],k)=>{
+    const c=new T.Color(STOPS[k].c);
+    const pad=add(new T.Mesh(new T.CylinderGeometry(0.82,0.82,0.05,24),M(c,{flatShading:false})),0,1);pad.position.set(x,0.64,z);
+    const ring=add(new T.Mesh(new T.CylinderGeometry(0.6,0.6,0.06,24),M(0xffffff,{flatShading:false})),0,1);ring.position.set(x,0.65,z);
+    const rl=Math.hypot(x,z),ox=x/rl,oz=z/rl,sx=x+ox*1.25,sz=z+oz*1.25;
+    const post=add(new T.Mesh(new T.CylinderGeometry(0.06,0.07,1.6,8),M(0x8b7355)),1,0);post.position.set(sx,0.6+0.8,sz);
+    const cvs=document.createElement('canvas');cvs.width=256;cvs.height=160;const g=cvs.getContext('2d');
+    g.fillStyle=STOPS[k].c;g.fillRect(0,0,256,160);g.fillStyle='#fff';g.fillRect(10,10,236,140);g.fillStyle=STOPS[k].c;g.fillRect(18,18,220,124);
+    g.fillStyle='rgba(255,255,255,.9)';g.fillRect(40,58,176,14);g.fillRect(40,88,120,14);
+    const tex=new T.CanvasTexture(cvs);
+    const side=M(c);const face=new T.MeshStandardMaterial({map:tex,roughness:.8});
+    const board=add(new T.Mesh(new T.BoxGeometry(1.25,0.78,0.1),[side,side,side,side,face,face]),1,0);board.position.set(sx,0.6+1.75,sz);
+    W.signTop.push(new T.Vector3(sx,0.6+2.25,sz));occupied.push([x,z,1.9],[sx,sz,1.2]);
+  });
+
+  /* dock + flag + lighthouse at start */
+  {const [x,z]=WPOS[0],rl=Math.hypot(x,z),ox=x/rl,oz=z/rl;
+   const dock=add(new T.Mesh(new T.BoxGeometry(1.1,0.14,3.2),M(0xc49a6c)),1,1);dock.position.set(x+ox*2.2,0.35,z+oz*2.2);dock.rotation.y=Math.atan2(ox,oz);
+   for(let s=-1;s<=1;s+=2)for(let j=0;j<3;j++){const pl=add(new T.Mesh(new T.CylinderGeometry(0.07,0.07,1,6),M(0x8b6a4a)),1,0);pl.position.set(x+ox*(1.2+j*1.1)+oz*s*0.5,0,z+oz*(1.2+j*1.1)-ox*s*0.5)}
+   const lh=new T.Group();const body=new T.Mesh(new T.CylinderGeometry(0.32,0.5,2.4,12),M(0xffffff));body.position.y=1.2;lh.add(body);
+   for(let j=0;j<2;j++){const st=new T.Mesh(new T.CylinderGeometry(0.42-j*0.08,0.46-j*0.08,0.28,12),M(0xef4444));st.position.y=0.55+j*0.9;lh.add(st)}
+   const top=new T.Mesh(new T.CylinderGeometry(0.36,0.36,0.4,10),M(0xfde68a,{emissive:0xfbbf24,emissiveIntensity:.4}));top.position.y=2.6;lh.add(top);
+   const roof=new T.Mesh(new T.ConeGeometry(0.45,0.5,10),M(0xef4444));roof.position.y=3.05;lh.add(roof);
+   lh.traverse(m=>{if(m.isMesh)m.castShadow=true});lh.position.set(x-oz*2.0+ox*0.4,0.6,z+ox*2.0+oz*0.4);sc.add(lh);occupied.push([lh.position.x,lh.position.z,1.2]);}
+
+  /* houses */
+  W.homePos=new T.Vector3(0.2,1.9,0.8);
+  function house(x,z,s,roofC,wallC,rot){const h=new T.Group();
+    const b=new T.Mesh(new T.BoxGeometry(1.2*s,0.9*s,1.0*s),M(wallC||0xfffaf0));b.position.y=0.45*s;h.add(b);
+    const rf=new T.Mesh(new T.ConeGeometry(0.98*s,0.7*s,4),M(roofC));rf.position.y=0.9*s+0.35*s;rf.rotation.y=Math.PI/4;h.add(rf);
+    const d=new T.Mesh(new T.BoxGeometry(0.28*s,0.45*s,0.04),M(0xb08968));d.position.set(0,0.23*s,0.51*s);h.add(d);
+    const w1=new T.Mesh(new T.BoxGeometry(0.24*s,0.22*s,0.04),M(0xbfe3ff,{emissive:0x9cc9f5,emissiveIntensity:.2}));w1.position.set(0.36*s,0.55*s,0.51*s);h.add(w1);
+    h.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});h.position.set(x,0.6,z);h.rotation.y=rot||0;sc.add(h);occupied.push([x,z,1.4*s])}
+  house(0.2,0.6,1.35,0xfb923c,0xfff7ed,0.2);
+  [[-3.4,-3.2,0xf472b6],[3.2,-2.3,0x60a5fa],[-2.4,3.4,0xa78bfa],[3.6,2.9,0xf87171]].forEach(([x,z,c],i)=>{if(!nearRoad(x,z,1.5))house(x,z,0.9,c,0xffffff,i*0.7)});
+  // hill + windmill-ish tower for interest
+  {const hill=add(new T.Mesh(new T.IcosahedronGeometry(1.9,1),M(0x8fcf7f)),1,1);hill.scale.set(1.3,0.55,1);hill.position.set(-0.3,0.6,-3.6);occupied.push([-0.3,-3.6,2.6]);
+   const hill2=add(new T.Mesh(new T.IcosahedronGeometry(1.3,1),M(0x9fd88d)),1,1);hill2.scale.set(1.2,0.6,1);hill2.position.set(1.8,0.6,-4.6);occupied.push([1.8,-4.6,1.8]);}
+
+  /* trees */
+  const trunkG=new T.CylinderGeometry(0.07,0.11,0.55,6),trunkM=M(0xa47551);
+  const pals=[0x6fbf73,0x86cf7a,0x5aa86a,0xf9a8d4,0xfbcfe8,0xf472b6,0x9bd77f];
+  let placed=0,tries=0;
+  while(placed<42&&tries<2000){tries++;const a=rnd()*6.283,d=Math.sqrt(rnd())*9.1,x=Math.cos(a)*d,z=Math.sin(a)*d;
+    if(nearRoad(x,z,1.15))continue;if(occupied.some(o=>Math.hypot(o[0]-x,o[1]-z)<o[2]))continue;
+    const t=new T.Group();const tr=new T.Mesh(trunkG,trunkM);tr.position.y=0.27;t.add(tr);
+    const col=pals[Math.floor(rnd()*pals.length)];const sz=0.75+rnd()*0.5;
+    if(rnd()<0.35&&col!==0xf9a8d4&&col!==0xfbcfe8&&col!==0xf472b6){const cn=new T.Mesh(new T.ConeGeometry(0.42*sz,1.2*sz,7),M(col));cn.position.y=0.55+0.6*sz;t.add(cn)}
+    else{const b=new T.Mesh(new T.IcosahedronGeometry(0.45*sz,0),M(col));b.position.y=0.62+0.4*sz;t.add(b);if(rnd()<0.5){const b2=new T.Mesh(new T.IcosahedronGeometry(0.3*sz,0),M(col));b2.position.set(0.25*sz,0.5+0.3*sz,0.1);t.add(b2)}}
+    t.traverse(m=>{if(m.isMesh)m.castShadow=true});t.position.set(x,0.6,z);t.rotation.y=rnd()*6;sc.add(t);occupied.push([x,z,0.7]);placed++}
+  // flowers
+  const fG=new T.IcosahedronGeometry(0.09,0);[0xfde047,0xf9a8d4,0xffffff,0xfca5a5].forEach(c=>{const fm=M(c);for(let i=0;i<22;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*9.2,x=Math.cos(a)*d,z=Math.sin(a)*d;if(nearRoad(x,z,0.9))continue;const f=new T.Mesh(fG,fm);f.position.set(x,0.66,z);sc.add(f)}});
+
+  /* car */
+  const car=new T.Group();
+  const body=new T.Mesh(new T.BoxGeometry(0.62,0.3,1.05),M(0xef4444));body.position.y=0.3;car.add(body);
+  const cab=new T.Mesh(new T.BoxGeometry(0.54,0.3,0.55),M(0xf8fafc));cab.position.set(0,0.58,-0.05);car.add(cab);
+  const win=new T.Mesh(new T.BoxGeometry(0.5,0.2,0.04),M(0x93c5fd,{flatShading:false}));win.position.set(0,0.6,0.23);car.add(win);
+  const wg=new T.CylinderGeometry(0.15,0.15,0.12,12),wm=M(0x374151);
+  [[0.31,0.33],[-0.31,0.33],[0.31,-0.33],[-0.31,-0.33]].forEach(([x,z])=>{const w=new T.Mesh(wg,wm);w.rotation.z=Math.PI/2;w.position.set(x,0.15,z);car.add(w)});
+  const hl=new T.Mesh(new T.BoxGeometry(0.12,0.08,0.03),M(0xfef08a,{emissive:0xfde047,emissiveIntensity:.6}));hl.position.set(0.18,0.32,0.53);car.add(hl);const hl2=hl.clone();hl2.position.x=-0.18;car.add(hl2);
+  car.traverse(m=>{if(m.isMesh)m.castShadow=true});sc.add(car);W.car=car;
+
+  /* clouds & boats */
+  W.clouds=[];const cm=M(0xffffff,{roughness:1,emissive:0xffffff,emissiveIntensity:.45});
+  for(let i=0;i<7;i++){const g=new T.Group();const n=3+Math.floor(rnd()*3);for(let j=0;j<n;j++){const s=new T.Mesh(new T.IcosahedronGeometry(0.7+rnd()*0.6,1),cm);s.position.set(j*0.9-n*0.45,rnd()*0.3,rnd()*0.5);g.add(s)}
+    g.position.set(-26+rnd()*52,9+rnd()*2.5,-24+rnd()*12);g.scale.setScalar(0.8);g.userData.v=0.25+rnd()*0.35;sc.add(g);W.clouds.push(g)}
+  W.boats=[];[[-15,3,0.6],[14.5,-4,2.2],[9,13,1.2]].forEach(([x,z,ry],i)=>{const b=new T.Group();
+    const hull=new T.Mesh(new T.BoxGeometry(0.7,0.3,1.7),M(0xffffff));b.add(hull);
+    const mast=new T.Mesh(new T.CylinderGeometry(0.03,0.03,1.6,6),M(0x8b7355));mast.position.y=0.9;b.add(mast);
+    const sail=new T.Mesh(new T.ConeGeometry(0.55,1.4,3),M(i===1?0xfda4af:0xfef3c7));sail.position.set(0,1.0,0.25);sail.scale.z=0.15;b.add(sail);
+    b.traverse(m=>{if(m.isMesh)m.castShadow=true});b.position.set(x,-0.3,z);b.rotation.y=ry;b.userData.ph=i*2;sc.add(b);W.boats.push(b)});
+
+  /* camera state */
+  W.ctar=new T.Vector3();W.cpos=new T.Vector3();
+  wPose('map',true);
+  wCarAt(W.uK[carK],1);
+}
+function wPoseVec(kind,k){const T=THREE;
+  if(kind==='map')return{p:new T.Vector3(0,33,34.5),t:new T.Vector3(0,0,2.6)};
+  const [x,z]=WPOS[k];const rl=Math.hypot(x,z)||1;
+  return{p:new T.Vector3(x*0.45,8.5,z*0.45+12.5),t:new T.Vector3(x*0.85,0.6,z*0.85-1.2)}}
+function wPose(kind,instant,k,cb){const v=wPoseVec(kind,k);
+  if(instant){W.cpos.copy(v.p);W.ctar.copy(v.t);W.fly=null;if(cb)cb();return}
+  W.fly={p0:W.cpos.clone(),p1:v.p,q0:W.ctar.clone(),q1:v.t,t0:performance.now(),dur:900,cb};wStart()}
+function wCarAt(u,dir){const c=W.curve,p=c.getPointAt(Math.max(0,Math.min(1,u))),t=c.getTangentAt(Math.max(0,Math.min(1,u)));
+  W.car.position.set(p.x,0.63,p.z);W.car.rotation.y=Math.atan2(t.x*dir,t.z*dir)}
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function wDrive(k,cb){
+  const a=W.uK[carK],b=W.uK[k];if(a===b){carK=k;if(cb)cb();return}
+  W.drv={a,b,dir:b>a?1:-1,t0:performance.now(),dur:Math.min(1600,Math.max(500,Math.abs(b-a)*3200)),k,cb};wStart()}
+function wStart(){if(!W.running){W.running=true;W.raf=requestAnimationFrame(wLoop)}}
+function wProject(v){const p=v.clone().project(W.cam);return[(p.x+1)/2*1440,(1-p.y)/2*810]}
+function wLoop(now){
+  if(!W.running){W.raf=0;return}
+  if(W.fly){const f=W.fly,u=Math.min(1,(now-f.t0)/f.dur),e=ease(u);W.cpos.lerpVectors(f.p0,f.p1,e);W.ctar.lerpVectors(f.q0,f.q1,e);if(u>=1){W.fly=null;if(f.cb)f.cb()}}
+  const cp=W.cpos.clone();
+  if(pos.mode==='map'&&!W.fly){const a=Math.sin(now*0.00016)*0.07,dx=cp.x-W.ctar.x,dz=cp.z-W.ctar.z;cp.x=W.ctar.x+dx*Math.cos(a)-dz*Math.sin(a);cp.z=W.ctar.z+dx*Math.sin(a)+dz*Math.cos(a)}
+  W.cam.position.copy(cp);W.cam.lookAt(W.ctar);
+  if(W.drv){const d=W.drv,u=Math.min(1,(now-d.t0)/d.dur),e=ease(u);wCarAt(d.a+(d.b-d.a)*e,d.dir);W.car.position.y=0.63+Math.abs(Math.sin(now*0.03))*0.03;
+    if(u>=1){W.drv=null;carK=d.k;W.car.position.y=0.63;if(d.cb)d.cb()}}
+  W.clouds.forEach(c=>{c.position.x+=c.userData.v*0.016;if(c.position.x>28)c.position.x=-28});
+  W.boats.forEach(b=>{b.position.y=-0.3+Math.sin(now*0.0016+b.userData.ph)*0.08;b.rotation.z=Math.sin(now*0.0012+b.userData.ph)*0.06});
+  const fs=1+Math.sin(now*0.0012)*0.012;W.foam.scale.set(fs,fs,1);W.foam2.material.opacity=0.35+Math.sin(now*0.0012+1)*0.2;
+  W.r.render(W.sc,W.cam);
+  if(pos.mode==='map')wOverlay();
+  if(pos.mode!=='map'&&!W.fly&&!W.drv){W.running=false;W.raf=0;return}
+  W.raf=requestAnimationFrame(wLoop)}
+
+/* ---------- map overlay (boards, pins, leader lines) ---------- */
+function wMapUI(){
+  let ui=document.getElementById('mapui');
+  if(!ui){ui=document.createElement('div');ui.id='mapui';stage.insertBefore(ui,document.getElementById('view'))}
+  const allDone=STOPS.every((s,k)=>k===0||st.stamp[k]);
+  let h=`<svg id="leaders" viewBox="0 0 1440 810">${STOPS.map((s,k)=>`<path id="ld${k}" fill="none" stroke="${s.c}" stroke-width="3" stroke-dasharray="7 7" opacity=".85"/><circle id="lc${k}" r="6" fill="#fff" stroke="${s.c}" stroke-width="3"/>`).join('')}</svg>`;
+  h+=`<div id="pins">${STOPS.map((s,k)=>`<button class="pin ${pos.hl===k?'next':''} ${st.stamp[k]?'done':''}" data-drive="${k}" id="pin${k}" style="--c:${s.c}">${k?k:'GO'}${st.stamp[k]?'<i>✓</i>':''}</button>`).join('')}<div class="pin home" id="pinHome">阿嬤家</div></div>`;
+  h+=`<button class="startbtn ${pos.hl===0?'next':''}" data-drive="0" style="--c:${STOPS[0].c}">🚩 出發：學習目標</button>`;
+  for(const k of [1,2,3,4,5,6,7]){const s=STOPS[k],[x,y,w]=BOARD[k];const g=st.guess[k],wrong=(g!==undefined&&g!==s.guess.ans);
+    h+=`<div class="mb ${BOARD[k][3]} ${pos.hl===k?'next':''}" style="--c:${s.c};left:${x}px;top:${y}px;width:${w}px">
+      <button class="mbh" data-drive="${k}"><span class="mbn">${k}</span><span class="mbe">${ICON[k]}</span><span class="mbt">${s.name}</span>${st.stamp[k]?'<span class="mbs">通過</span>':''}</button>
+      <div class="mbb">${MAPITEMS[k].map(([t,i])=>`<button class="mbi" data-jump="${k}:${i+(s.guess?1:0)}">${t}</button>`).join('')}${wrong?'<span class="mbr">建議複習</span>':''}</div></div>`}
+  h+=`<div class="mcase"><div class="lab">本單元個案</div><b>林陳翠琴阿嬤</b><div>85 歲，與兒子媳婦同住，右耳戴助聽器。媳婦說：「她最近常重複問同一件事。」</div><div class="mh">點看板或站牌進關・<kbd>→</kbd> 依序前進</div></div>`;
+  if(allDone)h+=`<div class="done3d">🎉 全部通關！</div>`;
+  ui.innerHTML=h;ui.style.display='block';
+}
+function wOverlay(){
+  for(let k=0;k<8;k++){const [px,py]=wProject(W.signTop[k]);const pin=document.getElementById('pin'+k);if(pin){pin.style.left=px+'px';pin.style.top=py+'px'}
+    let ax,ay,cx,cy;
+    if(k===0){ax=720;ay=58;cx=ax;cy=py}
+    else{const [x,y,w,side]=BOARD[k];if(side==='L'){ax=x+w;ay=y+24;cx=px;cy=ay}else if(side==='R'){ax=x;ay=y+24;cx=px;cy=ay}else{ax=x+w/2;ay=y;cx=ax;cy=py}}
+    const ld=document.getElementById('ld'+k),lc=document.getElementById('lc'+k);
+    if(ld){ld.setAttribute('d',`M${ax} ${ay} Q${cx} ${cy} ${px} ${py-4}`);lc.setAttribute('cx',ax);lc.setAttribute('cy',ay)}}
+  const hp=document.getElementById('pinHome');if(hp){const [x,y]=wProject(W.homePos);hp.style.left=x+'px';hp.style.top=y+'px'}
+}
+function wShowMap(){
+  wMapUI();document.getElementById('world').classList.remove('dim');
+  const go=()=>{if(pos.mode==='map'&&pos.hl!==carK)wDrive(pos.hl)};
+  if(W.stopK!==null){W.stopK=null;wPose('map',false,0,go)}else{wStart();go()}
+}
+function wShowStop(k){
+  const ui=document.getElementById('mapui');if(ui)ui.style.display='none';
+  document.getElementById('world').classList.add('dim');
+  if(W.stopK===k){if(!W.running)W.r.render(W.sc,W.cam);return}
+  W.stopK=k;if(carK!==k){carK=k;wCarAt(W.uK[k],1)}
+  wPose('stop',false,k);
+}
+
+/* ============ render ============ */
+function stopLabel(k){return k===0?'出發':'第 '+k+' 關'}
+function tree(x,y,r,c){c=c||'#86c98a';return `<g transform="translate(${x} ${y})"><rect x="-3" y="${r*0.6}" width="6" height="${r*0.9}" rx="3" fill="#b08968"/><circle r="${r}" cy="0" fill="${c}" stroke="#5a9e60" stroke-width="2.5"/><circle r="${r*0.55}" cx="${-r*0.35}" cy="${-r*0.3}" fill="#ffffff" opacity=".25"/></g>`}
+function palm(x,y){return `<g transform="translate(${x} ${y})"><path d="M0 0 C 4 -20 2 -36 -2 -52" stroke="#b08968" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#7cc47f" stroke="#4f9a55" stroke-width="2"><path d="M-2 -52 C -22 -62 -36 -52 -42 -42 C -26 -50 -14 -50 -2 -52Z"/><path d="M-2 -52 C 18 -64 34 -56 40 -44 C 24 -52 12 -52 -2 -52Z"/><path d="M-2 -52 C -10 -72 4 -80 14 -78 C 4 -70 0 -62 -2 -52Z"/></g></g>`}
+function house(x,y,roof,label){return `<g transform="translate(${x} ${y})"><rect x="-26" y="-22" width="52" height="38" rx="4" fill="#fff" stroke="#6b7280" stroke-width="2.5"/><path d="M-34 -20 L0 -48 L34 -20Z" fill="${roof}" stroke="#6b7280" stroke-width="2.5" stroke-linejoin="round"/><rect x="-8" y="-2" width="16" height="18" rx="2" fill="#fde68a" stroke="#6b7280" stroke-width="2"/>${label?`<text x="0" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#92400e">${label}</text>`:''}</g>`}
+function cloud(x,y,s,cls){return `<g class="${cls||''}" transform="translate(${x} ${y}) scale(${s})"><path d="M-40 10 C -60 10 -60 -14 -40 -14 C -38 -32 -12 -36 -4 -22 C 6 -38 34 -34 34 -14 C 54 -14 56 10 36 10 Z" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/></g>`}
+function wave(x,y){return `<path d="M${x} ${y} q 10 -8 20 0 t 20 0 t 20 0" fill="none" stroke="#9cc7e4" stroke-width="3" stroke-linecap="round"/>`}
+function boat(x,y){return `<g class="bob" transform="translate(${x} ${y})"><path d="M-30 0 L30 0 L20 14 L-20 14Z" fill="#fff" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 -2 L0 -46 L26 -6Z" fill="#fff" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/><path d="M-3 -4 L-3 -36 L-22 -6Z" fill="#fecaca" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/></g>`}
+function lighthouse(x,y){return `<g transform="translate(${x} ${y})"><path d="M-14 0 L-9 -60 L9 -60 L14 0Z" fill="#fff" stroke="#64748b" stroke-width="2.5"/><path d="M-12 -20 L12 -20 M-11 -40 L11 -40" stroke="#ef4444" stroke-width="8"/><rect x="-12" y="-76" width="24" height="16" rx="3" fill="#fde68a" stroke="#64748b" stroke-width="2.5"/><path d="M-14 -76 L0 -90 L14 -76Z" fill="#ef4444" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/></g>`}
+const ISLAND="M200 520 C150 380 230 215 400 188 C560 162 650 140 780 165 C910 190 990 132 1130 155 C1310 185 1400 320 1372 470 C1350 600 1250 705 1080 724 C900 746 760 764 600 752 C420 740 235 700 200 520Z";
+function renderMap(){
+  const allDone=STOPS.every((s,k)=>k===0||st.stamp[k]);
+  let svg=`<svg id="route" viewBox="0 0 1440 810">
+   <rect width="1440" height="810" fill="#f2f8fc"/>
+   ${[[70,200],[120,330],[60,470],[1390,180],[1330,90],[1400,700],[700,790],[420,785],[1210,770],[960,95],[1040,60]].map(p=>wave(p[0],p[1])).join('')}
+   ${cloud(900,70,1,'drift')}${cloud(1250,120,.8,'drift2')}${cloud(680,105,.6,'drift')}
+   ${boat(95,600)}${boat(1395,560)}
+   <path d="${ISLAND}" fill="#f6eed9" stroke="#e6d6ae" stroke-width="16" transform="translate(0 6)"/>
+   <path d="${ISLAND}" fill="#eaf6e6" stroke="#bfe0b9" stroke-width="5"/>
+   <path id="roadEdge" fill="none" stroke="#d9d3c4" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+   <path id="road" fill="none" stroke="#f7f3ea" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+   <path id="roadLine" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="14 14" stroke-linecap="round"/>
+   
+   ${lighthouse(180,628)}
+   ${tree(285,245,20)}${tree(318,268,15,'#9fd4a2')}${palm(480,215)}
+   ${tree(700,470,22)}${tree(735,494,16,'#9fd4a2')}${tree(668,500,14)}
+   ${house(560,450,'#fca5a5')}${tree(620,640,18)}${palm(1320,320)}${tree(1290,560,20)}${tree(1325,585,14,'#9fd4a2')}
+   ${tree(950,470,16)}${palm(860,200)}${tree(1180,620,15,'#9fd4a2')}
+   ${house(800,660,'#fdba74','阿嬤家')}
+   ${tree(420,690,16)}${tree(450,712,12,'#9fd4a2')}
+   <g id="car"><g id="carBody"><rect x="-24" y="-12" width="48" height="20" rx="7" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><path d="M-13 -12 L-8 -24 L10 -24 L16 -12Z" fill="#dbeafe" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-13" cy="9" r="6" fill="#374151"/><circle cx="13" cy="9" r="6" fill="#374151"/><circle cx="22" cy="-3" r="3" fill="#fde68a"/></g></g>
+  </svg>`;
+  let h=svg+`<div class="map-title"><h1>認知功能評估</h1><p>高齡周全性健康評估與實作 ・ 廖苑如</p><p class="mhint">點路牌進關・<kbd>→</kbd> 依序前進・<kbd>P</kbd> 學習護照</p></div>`;
+  if(allDone)h+=`<div class="done-banner">🎉 全部通關！</div>`;
+  STOPS.forEach((s,k)=>{
+    const g=k?st.guess[k]:undefined,wrong=k&&(g!==undefined&&g!==s.guess.ans);
+    const name=k?s.name:'出發';
+    h+=`<button class="sign ${pos.hl===k?'next':''}" data-drive="${k}" title="${k?s.sub:'學習目標'}" style="--c:${s.c};left:${POS[k][0]}px;top:${POS[k][1]}px">
+      <span class="board">${k?`<span class="sn">${k}</span>`:''}<span class="se">${ICON[k]}</span><span class="stx">${name}</span>
+      ${k&&st.stamp[k]?'<span class="mst">通過</span>':''}${wrong?'<span class="mrv">複習</span>':''}</span><span class="post"></span></button>`;
+  });
+  h+=`<div class="casecard"><div class="lab">本單元個案</div><b>林陳翠琴阿嬤</b><br>85 歲，與兒子媳婦同住，右耳戴助聽器<br>媳婦說：「她最近常重複問同一件事。」</div>`;
+  return h;
+}
+function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;
+  for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+    d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`}
+  return d}
+function initMap(){
+  const d=smooth(POS);['road','roadEdge','roadLine'].forEach(id=>{const e=document.getElementById(id);if(e)e.setAttribute('d',d)});
+  const road=document.getElementById('road');if(!road)return;
+  if(!lens){lens=POS.map((_,i)=>{if(!i)return 0;const t=document.createElementNS('http://www.w3.org/2000/svg','path');t.setAttribute('d',smooth(POS.slice(0,i+1)));road.parentNode.appendChild(t);const L=t.getTotalLength();t.remove();return L})}
+  placeCar(lens[carK],1);
+  if(pos.hl!==carK&&!driving)drive(pos.hl);
+}
+function placeCar(L,dir){const road=document.getElementById('road'),car=document.getElementById('car');if(!road||!car)return;
+  const p=road.getPointAtLength(L),q=road.getPointAtLength(Math.min(road.getTotalLength(),Math.max(0,L+dir*2)));
+  let a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;const flip=Math.abs(a)>90;if(dir<0&&false)a+=180;
+  car.setAttribute('transform',`translate(${p.x} ${p.y-14}) rotate(${flip?a+180:a})`);
+  document.getElementById('carBody').setAttribute('transform',flip?'scale(-1 1)':'');}
+function drive(k,cb){
+  if(!lens){if(cb)cb();return}
+  const a=lens[carK],b=lens[k],dir=b>=a?1:-1,dist=Math.abs(b-a);
+  const dur=Math.min(1100,Math.max(250,dist*1.1));const t0=performance.now();driving=true;
+  (function step(t){const u=Math.min(1,(t-t0)/dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    if(!document.getElementById('car')){driving=false;carK=k;if(cb)cb();return}
+    placeCar(a+(b-a)*e,dir);
+    if(u<1)requestAnimationFrame(step);else{driving=false;carK=k;if(cb)cb()}})(t0);
+}
+function driveEnter(k,i){i=i||0;
+  if(W.ok){if(W.drv)return;pos.hl=k;document.querySelectorAll('.pin,.mb,.startbtn').forEach(e=>e.classList.remove('next'));const pn=document.getElementById('pin'+k);if(pn)pn.classList.add('next');wDrive(k,()=>enter(k,i));return}
+  if(driving)return;pos.hl=k;document.querySelectorAll('.sign').forEach(e=>e.classList.toggle('next',+e.dataset.drive===k));drive(k,()=>enter(k,i));}
+function optsHTML(k,mode){
+  const s=STOPS[k],g=st.guess[k];
+  return `<div class="opts">${s.guess.opts.map((o,i)=>{
+    let c='',mk='';
+    if(mode==='guess'){if(g===i)c='sel'}
+    else{if(i===s.guess.ans){c='right';mk=g===i?'✓ 猜對了':'✓ 正解'}else if(g===i){c='wrong';mk='✗ 先前的猜測'}}
+    return `<button class="opt ${c}" data-k="${k}" data-i="${i}" ${mode==='reveal'?'disabled':''}><span class="L">${'ABC'[i]}</span><span>${o}</span>${mk?`<span class="mk">${mk}</span>`:''}</button>`}).join('')}</div>`;
+}
+function renderSlide(k,i){
+  const s=STOPS[k],x=s.list[i];
+  let title,body;
+  if(x.kind==='guess'){
+    const g=st.guess[k];
+    title=`先猜一題${g!==undefined?'<span class="gn">已記下答案，這關講完揭曉</span>':''}`;
+    body=box(`<div class="who">林陳翠琴阿嬤</div><div>${s.guess.scene}</div>`,'g')+`<div class="hl">${s.guess.q}</div>`+optsHTML(k,'guess');
+  }else if(x.kind==='reveal'){
+    title='揭曉';
+    const stamped=st.stamp[k];
+    body=`<div class="rv"><div class="rvL"><div class="q">${s.guess.q}</div>${optsHTML(k,'reveal')}</div>
+    <div class="rvR">${box('<h3>為什麼？</h3>'+s.guess.why)}
+    ${stamped?`<div class="stamp ${justStamped===k?'pop':''}"><div class="s1">通過</div><div class="s2">第 ${k} 關</div></div>`:`<button class="stampbtn" data-stamp="${k}">蓋章通關</button>`}</div></div>`;
+  }else{title=x.t;body=x.h}
+  return `<div class="sl" style="--c:${s.c}"><div class="hdr"><div class="tag">${stopLabel(k)}</div><h2>${title}</h2></div><div class="bd">${body}</div></div>`;
+}
+function renderCrumb(){
+  $('#tabs').innerHTML=`<button class="tt" data-act2="map">🏝️ 認知功能評估</button><button class="mapbtn ${pos.mode==='map'?'cur':''}" data-act2="map">地圖</button>`+
+   STOPS.map((s,k)=>`<button style="--c:${s.c}" class="tab ${pos.mode==='slide'&&pos.k===k?'cur':''}" data-go="${k}">${k?`<span class="tn">${k}</span>`:'🚩'}${SHORT[k]}${k&&st.stamp[k]?'<span class="ok">✓</span>':''}</button>`).join('');
+}
+function render(anim=true){
+  if(pos.mode==='map'){$('#pg').textContent='';if(wInit()){view.innerHTML='';wShowMap()}else{view.innerHTML=renderMap();initMap()}}
+  else{view.innerHTML=renderSlide(pos.k,pos.i);$('#pg').textContent=gnum(pos.k,pos.i);if(wInit())wShowStop(pos.k)}
+  if(anim){view.classList.remove('fade');void view.offsetWidth;view.classList.add('fade');}
+  renderCrumb();
+  justStamped=-1;
+  const h=pos.mode==='map'?'map':`s${pos.k}-${pos.i+1}`;
+  try{history.replaceState(null,'','#'+h)}catch(e){}
+}
+
+/* ============ navigation ============ */
+function enter(k,i=0){carK=k;pos={mode:'slide',k,i};render();}
+function toMap(hl){pos={mode:'map',hl:hl===undefined?(pos.mode==='slide'?pos.k:pos.hl):hl};render();}
+function next(){
+  if(pos.mode==='map'){driveEnter(pos.hl);return;}
+  const s=STOPS[pos.k];
+  if(pos.i<s.list.length-1){pos.i++;render();}
+  else toMap(Math.min(pos.k+1,STOPS.length-1));
+}
+function prev(){
+  if(pos.mode==='map'){const k=pos.hl-1;if(k>=0)enter(k,STOPS[k].list.length-1);return;}
+  if(pos.i>0){pos.i--;render();}else toMap(pos.k);
+}
+
+/* ============ overlays ============ */
+function closeOv(){const o=stage.querySelector('.ov');if(o){o.remove();return true}return false}
+function zoom(el){
+  const w=el.offsetWidth,h=el.offsetHeight;
+  const sc=Math.min(1340/w,740/h,2.2);
+  if(sc<1.08)return;
+  const c=getComputedStyle(el).getPropertyValue('--c');
+  const ov=document.createElement('div');ov.className='ov';ov.id='zoomov';
+  const wrap=document.createElement('div');wrap.className='zw';wrap.style.cssText=`width:${w}px;--c:${c};font-size:36px;line-height:1.45;transform:scale(${sc})`;
+  const cl=el.cloneNode(true);cl.classList.remove('z');cl.style.cursor='zoom-out';wrap.appendChild(cl);ov.appendChild(wrap);
+  ov.addEventListener('click',()=>ov.remove());
+  stage.appendChild(ov);
+}
+let clearArm=false;
+function passport(){
+  if(closeOv())return;
+  const ov=document.createElement('div');ov.className='ov';ov.id='pass';
+  const done=STOPS.filter((s,k)=>k&&st.stamp[k]).length;
+  ov.innerHTML=`<div class="passbox"><h2>學習護照<span>已通關 ${done} / 7　點格子可直接進關</span></h2><div class="pgrid">${STOPS.map((s,k)=>{if(!k)return'';
+    const g=st.guess[k];const gs=g===undefined?'未作答':(g===s.guess.ans?'<b style="color:#15803d">猜對</b>':'<b style="color:#b91c1c">猜錯</b>');
+    const rev=(g!==undefined&&g!==s.guess.ans);
+    return `<button class="pc" style="--c:${s.c}" data-pgo="${k}"><div class="pn">第 ${k} 關</div><div class="pt">${s.name}</div><div class="ps">先猜：${gs}<br>${st.stamp[k]?'已蓋章':'尚未通關'}</div>${rev?'<span class="rtag">建議複習</span>':''}<span class="mini ${st.stamp[k]?'on':''}">${st.stamp[k]?'通過':k}</span></button>`}).join('')}
+    <div class="pc" style="--c:#94a3b8;cursor:default"><div class="pn">怎麼看</div><div class="ps" style="font-size:20px">「建議複習」＝這關先猜答錯。紀錄只存在這台電腦的瀏覽器。</div></div></div>
+    <div class="passfoot"><span>按 P 或點空白處關閉</span><span><button data-clear>清除紀錄</button> <button data-close>關閉</button></span></div></div>`;
+  ov.addEventListener('click',e=>{
+    const b=e.target.closest('[data-pgo]');if(b){ov.remove();enter(+b.dataset.pgo,0);return}
+    const c=e.target.closest('[data-clear]');
+    if(c){if(!clearArm){clearArm=true;c.textContent='再按一次確認清除';c.classList.add('danger');return}
+      st={guess:{},stamp:{}};save();clearArm=false;ov.remove();render(false);passport();return}
+    if(e.target===ov||e.target.closest('[data-close]')){clearArm=false;ov.remove()}
+  });
+  stage.appendChild(ov);
+}
+
+/* laser & spotlight */
+const laser=$('#laser'),spot=$('#spot');
+let laserOn=false,spotOn=false,R=170,mx=innerWidth/2,my=innerHeight/2;
+function drawSpot(){spot.style.background=`radial-gradient(circle ${R}px at ${mx}px ${my}px, transparent 0, transparent ${R-2}px, rgba(0,0,0,.72) ${R}px)`}
+function setLaser(v){laserOn=v;laser.style.display=v?'block':'none';document.body.classList.toggle('laser',v);tbBtn('laser',v)}
+function setSpot(v){spotOn=v;spot.style.display=v?'block':'none';if(v)drawSpot();tbBtn('spot',v)}
+function tbBtn(a,v){const b=document.querySelector(`#tb [data-act="${a}"]`);if(b)b.classList.toggle('on',v)}
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(laserOn){laser.style.left=mx+'px';laser.style.top=my+'px'}if(spotOn)drawSpot()});
+addEventListener('wheel',e=>{if(!spotOn)return;e.preventDefault();R=Math.max(80,Math.min(500,R-e.deltaY*0.3));drawSpot()},{passive:false});
+function fs(){try{if(document.fullscreenElement)document.exitFullscreen();else{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+
+/* ============ events ============ */
+stage.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('.ov'))return;
+  const a=t.closest('#tb button');
+  if(a){const act=a.dataset.act;
+    if(act==='map')toMap();else if(act==='prev')prev();else if(act==='next')next();
+    else if(act==='pass')passport();else if(act==='laser')setLaser(!laserOn);else if(act==='spot')setSpot(!spotOn);else if(act==='fs')fs();
+    return}
+  const a2=t.closest('[data-act2]');if(a2){toMap();return}
+  const jp=t.closest('[data-jump]');if(jp){const [k,i]=jp.dataset.jump.split(':').map(Number);if(pos.mode==='map')driveEnter(k,i);else enter(k,i);return}
+  const dv=t.closest('[data-drive]');if(dv){if(pos.mode==='map')driveEnter(+dv.dataset.drive);else enter(+dv.dataset.drive,0);return}
+  const go=t.closest('[data-go]');if(go){enter(+go.dataset.go,0);return}
+  const op=t.closest('.opt');if(op&&!op.disabled){st.guess[+op.dataset.k]=+op.dataset.i;save();render(false);return}
+  const sb=t.closest('[data-stamp]');if(sb){const k=+sb.dataset.stamp;st.stamp[k]=Date.now();save();justStamped=k;render(false);return}
+  const z=t.closest('.z');if(z)zoom(z);
+});
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(k==='Escape'){if(closeOv())return;if(laserOn){setLaser(false);return}if(spotOn){setSpot(false);return}toMap();return}
+  if(stage.querySelector('#pass')&&k!=='p'&&k!=='P')return;
+  if(stage.querySelector('#zoomov')){closeOv();if(!['ArrowRight','ArrowLeft','PageDown','PageUp',' '].includes(k))return}
+  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(k)){e.preventDefault();prev()}
+  else if(k==='m'||k==='M')toMap();
+  else if(k==='p'||k==='P')passport();
+  else if(k==='l'||k==='L')setLaser(!laserOn);
+  else if(k==='s'||k==='S')setSpot(!spotOn);
+  else if(k==='f'||k==='F')fs();
+  else if(/^[0-7]$/.test(k))enter(+k,0);
+});
+
+/* scale stage */
+function fit(){const s=Math.min(innerWidth/1440,innerHeight/810);SCALE=s;stage.style.transform=`translate(-50%,-50%) scale(${s})`;if(W.ok){wResize();if(!W.running)W.r.render(W.sc,W.cam)}}
+addEventListener('resize',fit);fit();
+
+/* start */
+(function(){const m=/^#s(\d)-(\d+)$/.exec(location.hash);
+  if(m){const k=+m[1],i=+m[2]-1;if(STOPS[k]&&STOPS[k].list[i]){pos={mode:'slide',k,i}}}
+  render(false);})();
+</script>
+</body>
+</html>
