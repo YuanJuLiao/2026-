@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADL IADL 評分練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<style>
+/* VOICE everyday learning: calm, clear, one thing at a time for evening students
+   IDEA a deck of scoring cards from a clinical skills lab: read the case card, pick the score, flip for the answer
+   PICTURE the live case card with the elder's words as speech lines and the form's scoring options under it
+   COLOUR white ground, the course pages' deep teal for structure, green for correct, red for wrong, amber marks the clue
+   TYPE Noto Serif TC for titles, Noto Sans TC for text, 17px body
+   LAYOUT laptop: card left, progress and definitions right; phone: title, card, options, progress below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1618);--surface:light-dark(#ffffff,#162125);--sunk:light-dark(#eef4f4,#1c2a2f);
+--ink:light-dark(#14232b,#e3ecee);--muted:light-dark(#4d5f66,#9fb1b6);--line:light-dark(#cfdcde,#2b3b40);
+--accent:light-dark(#0e6767,#5ec3be);--accent-ink:light-dark(#ffffff,#06201f);--accent-soft:light-dark(#ddefee,#163533);
+--ok:light-dark(#2c7a47,#73c98f);--ok-soft:light-dark(#e1f1e6,#173225);
+--bad:light-dark(#b3261e,#f08b84);--bad-soft:light-dark(#fbe4e1,#3a1c1a);
+--clue:light-dark(#fff0b3,#5a4a12);--iadl:light-dark(#2a5ba6,#91b5f2);--iadl-soft:light-dark(#e2ebf8,#1a2a43);
+--f-d:"Noto Serif TC","Songti TC","PMingLiU",serif;--f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-b);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:var(--accent);color:var(--accent-ink);padding:18px max(4vw,16px) 0}
+.hrow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;max-width:1240px;margin:0 auto}
+h1{font:700 clamp(26px,4vw,36px)/1.1 var(--f-d);margin:0;letter-spacing:-.01em}
+.sub{margin:6px 0 0;font-size:15px;opacity:.9}
+.stats{display:flex;gap:18px;font-size:14px}
+.stats b{display:block;font-size:24px;line-height:1.1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav button{border:0;background:transparent;color:var(--accent-ink);padding:10px 16px;border-radius:10px 10px 0 0;min-height:44px;font-weight:500;opacity:.85;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--accent);opacity:1}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar label{font-size:15px;color:var(--muted)}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 10px;font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:500}
+.btn.fill{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.i{background:var(--iadl-soft);color:var(--iadl)}
+.tag.trap{background:var(--bad-soft);color:var(--bad)}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.who{font:700 22px/1.3 var(--f-d);margin:4px 0 12px}
+.ln{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.ln:first-of-type{border-top:0}
+.sp{font-size:14px;font-weight:700;color:var(--muted);padding-top:2px}
+.sp.me{color:var(--accent)}
+.sp.obs{color:var(--iadl)}
+mark{background:transparent;border-radius:4px;padding:0 2px}
+.done mark{background:var(--clue)}
+.q{margin:18px 0 10px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:52px;font-size:16px;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt .s{font-weight:700;font-size:18px;text-align:center;border-radius:8px;background:var(--sunk);padding:4px 0}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .s{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .s{background:var(--bad);color:#fff}
+.fb{margin-top:14px;border-radius:12px;padding:14px 16px;border:1px solid}
+.fb.ok{border-color:var(--ok);background:var(--ok-soft)}
+.fb.no{border-color:var(--bad);background:var(--bad-soft)}
+.fb h3{margin:0 0 6px;font-size:18px}
+.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--bad)}
+.fb p{margin:6px 0 0}
+.nav2{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.side{display:grid;gap:16px}
+.side h2{font-size:17px;margin:0 0 10px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--surface);padding:0}
+.dot.cur{border-color:var(--accent);color:var(--accent)}
+.dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.defs{margin:0;padding:0;list-style:none;font-size:15px}
+.defs li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.defs li b{text-align:right}
+.ask{margin-top:10px;font-size:15px;background:var(--sunk);border-radius:10px;padding:10px 12px}
+.ask b{color:var(--accent)}
+.tip{font-size:15px;color:var(--muted);margin:8px 0 0}
+.bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.bk{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:grid;gap:6px;min-height:44px}
+.bk:hover{border-color:var(--accent)}
+.bk .t{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bk .w{font-weight:700}
+.bk .x{font-size:15px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st{margin-left:auto;font-size:13px;font-weight:700}
+.st.ok{color:var(--ok)}.st.no{color:var(--bad)}.st.nd{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.ref h3{margin:0 0 8px;font-size:18px;display:flex;gap:8px;align-items:center}
+.sec{font:700 22px/1.3 var(--f-d);margin:8px 0 12px}
+.end{text-align:center;padding:28px 20px}
+.big{font:700 clamp(40px,8vw,64px)/1 var(--f-d);color:var(--accent);margin:8px 0}
+.cert{max-width:520px;margin:20px auto 0;text-align:left;border:2px solid var(--accent);border-radius:14px;padding:18px 20px}
+.cert h3{margin:0 0 10px;font-family:var(--f-d);font-size:20px;color:var(--accent)}
+.cert .row{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.cert input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px;background:var(--surface);width:100%}
+.wl{text-align:left;max-width:520px;margin:14px auto 0;font-size:15px}
+.note{font-size:14px;color:var(--muted);margin-top:24px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:14px;color:var(--muted)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header{padding-top:14px}.stats b{font-size:20px}.card{padding:16px}.ln{grid-template-columns:minmax(0,1fr);gap:0}.who{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.fb{animation:up .25s ease-out}@keyframes up{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hrow">
+  <div>
+   <h1>ADL／IADL 評分判斷練習</h1>
+   <p class="sub">高齡周全性健康評估與實作｜授課教師：廖苑如｜看情境、選分數、馬上看解說</p>
+  </div>
+  <div class="stats" aria-live="polite">
+   <div><b id="stDone">0</b>已練題數</div>
+   <div><b id="stRate">–</b>答對率</div>
+   <div><b id="stWrong">0</b>待重做錯題</div>
+  </div>
+ </div>
+ <nav role="tablist" aria-label="頁面">
+  <button role="tab" id="tab-play" aria-selected="true" data-v="play">練習</button>
+  <button role="tab" id="tab-bank" aria-selected="false" data-v="bank">題庫</button>
+  <button role="tab" id="tab-ref" aria-selected="false" data-v="ref">評分定義與問法</button>
+ </nav>
+</header>
+<main>
+ <section id="v-play">
+  <div class="bar">
+   <label for="selScope">出題範圍</label>
+   <select id="selScope"></select>
+   <label for="selN">題數</label>
+   <select id="selN"><option value="10">10 題</option><option value="5">5 題</option><option value="0">全部</option></select>
+   <button class="btn fill" id="btnNew">重新出題</button>
+   <button class="btn" id="btnRedo">只練錯題</button>
+  </div>
+  <div class="grid">
+   <div id="stage"></div>
+   <aside class="side">
+    <div class="card"><h2 id="progT">本回合</h2><div class="dots" id="dots"></div></div>
+    <div class="card" id="defBox"></div>
+   </aside>
+  </div>
+ </section>
+ <section id="v-bank" hidden>
+  <div class="chips" id="fScale"></div>
+  <div class="chips" id="fItem"></div>
+  <div class="chips" id="fStat"></div>
+  <p class="tip" id="bankN"></p>
+  <div class="bank" id="bank"></div>
+ </section>
+ <section id="v-ref" hidden>
+  <p class="tip">評分定義與評估單相同。「建議問法」是直接問長輩本人的問法，問完再追問細節。</p>
+  <h2 class="sec">巴氏量表（ADL）　總分 100</h2>
+  <div class="ref" id="refA"></div>
+  <p class="tip">分級：0–20 完全依賴｜21–60 嚴重依賴｜61–90 中度依賴｜91–99 輕度依賴｜100 完全獨立。巴氏量表記錄的是長輩平常實際怎麼做，不是「應該做得到」。</p>
+  <h2 class="sec">工具性日常生活活動（IADL）　總分 24</h2>
+  <div class="ref" id="refI"></div>
+  <p class="tip">上街購物、外出活動、食物烹調、家務維持、洗衣服五項中，有三項以上需要協助（該項未達最高分）即為輕度失能。</p>
+ </section>
+ <p class="note">情境中的長輩皆為虛構人物，供課堂練習使用。作答紀錄只存在你自己的瀏覽器裡。</p>
+</main>
+<footer>亞洲大學 長期照護學系｜廖苑如</footer>
+<script>
+{
+const ITEMS={
+b1:{s:"A",n:"移位",o:[[15,"可自行坐起，安全地移位至椅子或使用輪椅，無安全之顧慮"],[10,"在移位過程中，仍需一點點協助或提醒，或有安全之顧慮"],[5,"可自行坐起，但離床仍需要幫助"],[0,"完全依賴"]],ask:"您早上起床，從床上到椅子（或輪椅），是怎麼過去的？旁邊需要有人扶，或有人看著嗎？",tip:"能自己做，但需要有人在旁邊看著、怕跌倒，就是 10 分。"},
+b2:{s:"A",n:"走路",o:[[15,"不需協助可走 50 公尺以上，可用輔助器"],[10,"需要協助扶持走 50 公尺以上"],[5,"不能步行，但能獨立操縱輪椅，並可推行 50 公尺以上"],[0,"無法步行或操縱輪椅"]],ask:"您平常走路需要拿拐杖或有人扶嗎？大概可以走多遠，例如走到巷口？",tip:"用拐杖、助行器自己走，沒有人扶，仍是 15 分。"},
+b3:{s:"A",n:"吃飯",o:[[10,"食物置於桌前餐盤，可在合理的時間內自行（或使用輔具）進食"],[5,"需要一些協助"],[0,"完全依賴"]],ask:"您吃飯是自己吃嗎？用筷子還是湯匙？肉或魚需要別人先幫您切、挑刺嗎？",tip:"用輔具自己吃仍是 10 分；要別人先切好、挑刺是「需要一些協助」。"},
+b4:{s:"A",n:"上廁所",o:[[10,"可自行上下馬桶、整理衣褲、沖馬桶，使用便盆者可自行清理"],[5,"需協助整理衣物或使用衛生紙；使用便盆者可自行取放便盆，但需要他人清理"],[0,"完全依賴"]],ask:"您上廁所時，坐下站起、拉褲子、擦屁股、沖水，哪些是自己做的？",tip:"把上廁所拆成幾個動作問，任何一個動作要人幫就不是 10 分。"},
+b5:{s:"A",n:"上下樓梯",o:[[10,"可安全上下樓梯，可用扶手、柺杖"],[5,"需要別人給予幫助或監督"],[0,"無法上下樓"]],ask:"您家裡有樓梯嗎？上下樓梯要扶扶手嗎？需要有人陪在旁邊嗎？",tip:"有人跟在旁邊看著（監督）也算需要幫助，是 5 分。"},
+b6:{s:"A",n:"穿脫衣物",o:[[10,"能自行穿脫衣褲及鞋襪"],[5,"需協助，但自己至少可以執行一半以上"],[0,"完全依賴"]],ask:"衣服、褲子、鞋子、襪子，哪一樣需要別人幫忙？扣子、拉鍊呢？",tip:"鞋襪也算在內；只有一部分要人幫，就是 5 分。"},
+b7:{s:"A",n:"大便控制",o:[[10,"不會失禁，便秘時可自行使用栓劑、甘油球"],[5,"偶爾失禁，或使用栓劑時需要別人協助"],[0,"依賴別人協助處理"]],ask:"最近一個月，大便有沒有來不及、弄到褲子的時候？會便秘嗎？怎麼處理？",tip:"自己會用甘油球、栓劑處理便秘，仍是 10 分。"},
+b8:{s:"A",n:"小便控制",o:[[10,"不會失禁，脊椎損傷者能自行使用小腿尿袋"],[5,"偶爾失禁，或使用尿布、尿套需要別人協助"],[0,"依賴別人協助處理"]],ask:"最近一個月，有沒有尿來不及、或咳嗽打噴嚏時漏尿的情形？",tip:"只要偶爾會漏尿，即使自己會處理，也不是 10 分。"},
+b9:{s:"A",n:"個人修飾",o:[[5,"可自行洗手、洗臉、刷牙、梳頭、刮鬍子"],[0,"需要別人協助"]],ask:"早上刷牙、洗臉、梳頭（刮鬍子）都是自己來嗎？",tip:"五件事都要自己完成才是 5 分，有一件要人幫就是 0 分。"},
+b10:{s:"A",n:"洗澡",o:[[5,"能自行完成"],[0,"協助下完成"]],ask:"您洗澡是自己洗嗎？洗頭、洗背、擦乾需要人幫忙嗎？平常實際上是誰幫您洗？",tip:"只要有人幫忙（連洗背也算）就是 0 分；評的是平常實際的做法。"},
+i1:{s:"I",n:"上街購物",o:[[3,"獨立完成所有購物需求"],[2,"獨立購買日常生活用品"],[1,"每一次上街購物都需要有人陪"],[0,"完全不會上街購物"]],ask:"您平常買菜、買日用品是自己去嗎？要買比較大的東西，例如衣服、家電呢？",tip:"分清楚「全部自己買」和「只買日常小東西」。"},
+i2:{s:"I",n:"外出活動",o:[[4,"能夠自己開車、騎車"],[3,"能夠自己搭乘大眾運輸工具"],[2,"能夠自己搭乘計程車，但不會搭乘大眾運輸工具"],[1,"當有人陪同時，可搭計程車或大眾運輸工具"],[0,"完全不能出門"]],ask:"您出門都怎麼去？自己騎車、搭公車，還是坐計程車？需要有人陪嗎？",tip:"先問用什麼交通工具，再問是不是自己一個人。"},
+i3:{s:"I",n:"食物烹調",o:[[3,"能獨立計畫、烹煮和擺設一頓適當的飯菜"],[2,"如果準備好一切佐料，會做一頓適當的飯菜"],[1,"會將已做好的飯菜加熱"],[0,"需要別人把飯菜煮好、擺好"]],ask:"家裡三餐是誰煮的？您自己會煮一頓飯嗎？菜是誰買、誰洗、誰切？",tip:"問清楚「計畫、買菜、備料」是誰做的。"},
+i4:{s:"I",n:"家務維持",o:[[4,"能做較繁重的家事，或只需偶爾家事協助（如搬動沙發、擦地板、洗窗戶）"],[3,"能做較簡單的家事，如洗碗、鋪床、疊被"],[2,"能做家事，但不能達到可被接受的整潔程度"],[1,"所有的家事都需要別人協助"],[0,"完全不會做家事"]],ask:"家裡的家事您做哪些？掃地、拖地、洗碗、疊被？比較重的呢？",tip:"長輩說「有在做」之外，也要看家裡實際的整潔程度。"},
+i5:{s:"I",n:"洗衣服",o:[[2,"自己清洗所有衣物"],[1,"只清洗小件衣物"],[0,"完全依賴他人"]],ask:"您的衣服是誰洗的？您自己洗哪些？",tip:"只洗內衣褲、襪子等小件，是 1 分。"},
+i6:{s:"I",n:"使用電話",o:[[3,"獨立使用電話，含查電話簿、撥號等"],[2,"僅可撥熟悉的電話號碼"],[1,"僅會接電話，不會撥電話"],[0,"完全不會使用電話"]],ask:"您會自己打電話嗎？要打給不常打的號碼，例如診所，您會打嗎？",tip:"只會打給家人或按設定好的快速鍵，是 2 分。"},
+i7:{s:"I",n:"服用藥物",o:[[3,"能自己負責在正確的時間用正確的藥物"],[2,"需要提醒或少許協助"],[1,"如果事先準備好服用的藥物份量，可自行服用"],[0,"不能自己服用藥物"]],ask:"您的藥是誰分的？每次吃幾顆、什麼時候吃，您自己記得嗎？需要人提醒嗎？",tip:"要分清楚「別人幫忙分藥」（1 分）和「只需要提醒」（2 分）。"},
+i8:{s:"I",n:"處理財務",o:[[2,"可以獨立處理財務"],[1,"可以處理日常的購買，但需要別人協助與銀行往來或大宗買賣"],[0,"不能處理錢財"]],ask:"平常買東西的錢是自己算的嗎？去銀行、郵局領錢或繳費呢？",tip:"日常買東西沒問題，但銀行事務要人幫，是 1 分。"}
+};
+/* Q: k item, w elder, L lines [speaker,text] (speaker: 我 / 長輩稱呼 / 觀察), a answer, key clue (substring of a line), y explanation, t trap */
+const Q=[
+{k:"b1",w:"陳阿公，80 歲，高血壓",L:[["我","阿公，您早上起床，從床上到旁邊的椅子，是怎麼過去的？"],["阿公","我自己撐著床邊坐起來，站起來轉個身就坐到椅子上了，不用人家扶。"],["觀察","請阿公示範，動作慢但很穩，沒有搖晃。"]],a:15,key:"不用人家扶",y:"阿公自己坐起、自己移到椅子，示範時也沒有安全上的顧慮，符合 15 分。"},
+{k:"b1",w:"李阿嬤，86 歲，膝關節退化",t:1,L:[["我","阿嬤，您從床上下來坐到椅子上，是自己來嗎？"],["阿嬤","我自己可以起來啦，不用人家幫。"],["觀察","請阿嬤示範，她自己坐起、站起，但轉身時身體晃了一下，你伸手扶住她才坐穩。"],["阿嬤","平常我兒子都會站在旁邊看著，怕我跌倒。"]],a:10,key:"轉身時身體晃了一下",y:"阿嬤說自己可以，但示範時不穩，平常也要兒子在旁邊看著。有安全顧慮、需要有人在旁看著，是 10 分，不是 15 分。只聽「我可以」就給滿分是常見錯誤，記得請長輩示範。"},
+{k:"b1",w:"黃阿公，78 歲，中風後左側無力",L:[["我","阿公，您要下床坐輪椅的時候，怎麼移過去？"],["阿公","坐起來我可以自己來，抓床欄就起來了。可是要下床坐輪椅，一定要看護抱我過去。"]],a:5,key:"一定要看護抱我過去",y:"能自己坐起，但離床移到輪椅需要別人幫忙，對應「可自行坐起，但離床仍需要幫助」，5 分。"},
+{k:"b2",w:"林阿嬤，84 歲，用四腳拐杖",t:1,L:[["我","阿嬤，您平常走路需要人扶嗎？大概可以走多遠？"],["阿嬤","我拿四腳拐自己走去巷口買早餐，大概走五分鐘，不用人陪。"]],a:15,key:"自己走去巷口買早餐",y:"用四腳拐杖自己走、沒有人扶，走五分鐘超過 50 公尺。定義寫「可用輔助器」，所以是 15 分。看到拐杖就扣分是常見錯誤。"},
+{k:"b2",w:"張阿公，88 歲，帕金森氏症",L:[["我","阿公，您每天會出去走一走嗎？"],["阿公","傍晚會在社區中庭繞一圈，大概一百多公尺。都是看護在旁邊扶著我的手臂，不然我會往前衝。"]],a:10,key:"看護在旁邊扶著我的手臂",y:"可以走超過 50 公尺，但要人扶持，對應「需要協助扶持走 50 公尺以上」，10 分。"},
+{k:"b2",w:"吳阿嬤，90 歲，下肢無力",L:[["我","阿嬤，您現在還能走路嗎？"],["阿嬤","腳沒力，站不起來了。現在都坐輪椅，我自己推，可以推到隔壁的活動中心，大概一百公尺。"]],a:5,key:"我自己推",y:"不能步行，但能自己操作輪椅推超過 50 公尺，5 分。"},
+{k:"b3",w:"周阿公，82 歲，手會抖",t:1,L:[["我","阿公，您吃飯是自己吃嗎？"],["阿公","我手會抖，用筷子夾不起來。女兒買了那種握把比較粗的湯匙給我，我自己吃，大概二十分鐘吃完。"]],a:10,key:"握把比較粗的湯匙",y:"使用加粗湯匙這類輔具，在合理時間內自己吃完，定義寫「自行（或使用輔具）進食」，所以是 10 分。"},
+{k:"b3",w:"蔡阿嬤，87 歲，牙口不好",t:1,L:[["我","阿嬤，您吃飯是自己吃嗎？"],["阿嬤","我自己吃啊。"],["我","那肉跟魚呢？"],["阿嬤","肉要媳婦先幫我切小塊，魚刺也要她先挑掉，我才吃得下。"]],a:5,key:"先幫我切小塊",y:"第一句「我自己吃」容易讓人給 10 分。追問後才知道食物要別人先切好、挑刺，屬於「需要一些協助」，5 分。這題的重點是要追問。"},
+{k:"b3",w:"鄭阿公，91 歲，重度失智",L:[["我","阿公，您好，今天吃飽了嗎？"],["阿公","（點點頭，沒有說話）"],["觀察","阿公鼻子放著鼻胃管，看護說明三餐都由她灌食。"]],a:0,key:"三餐都由她灌食",y:"所有進食都由看護以鼻胃管灌食，是完全依賴，0 分。阿公無法溝通時，才依順位由照顧者代答，並觀察實際情形。"},
+{k:"b4",w:"許阿嬤，83 歲，獨居",L:[["我","阿嬤，您上廁所時，坐下站起、拉褲子、擦屁股、沖水，都是自己來嗎？"],["阿嬤","我自己去，扶著牆邊的扶手坐下去，褲子自己拉，擦完自己沖水。"]],a:10,key:"擦完自己沖水",y:"上下馬桶、整理衣褲、擦拭、沖水都能自己完成。扶著扶手不影響評分，10 分。"},
+{k:"b4",w:"謝阿公，79 歲，中風後右手無力",t:1,L:[["我","阿公，上廁所是自己來嗎？"],["阿公","坐上馬桶我可以，可是褲子拉不好，擦屁股也要我太太幫忙。"]],a:5,key:"擦屁股也要我太太幫忙",y:"能上下馬桶，但整理衣物和使用衛生紙要別人協助，對應 5 分。把上廁所拆成幾個動作來問，才問得出這個差別。"},
+{k:"b4",w:"洪阿嬤，92 歲，長期臥床",L:[["我","阿嬤，您現在大小便怎麼處理？"],["阿嬤","我都在床上，包尿布，換尿布、擦乾淨都是看護。"]],a:0,key:"換尿布、擦乾淨都是看護",y:"如廁過程全部由別人完成，是完全依賴，0 分。"},
+{k:"b5",w:"劉阿公，81 歲，住透天厝",L:[["我","阿公，您房間在幾樓？上下樓梯怎麼走？"],["阿公","我房間在二樓，每天自己扶著扶手上下樓，慢慢走沒問題。"],["觀察","請阿公示範，一手扶扶手，一步一階，很穩。"]],a:10,key:"自己扶著扶手上下樓",y:"扶著扶手可以安全上下樓，定義寫「可用扶手、柺杖」，10 分。"},
+{k:"b5",w:"楊阿嬤，85 歲，曾經跌倒",t:1,L:[["我","阿嬤，您會自己走樓梯嗎？"],["阿嬤","我可以自己走樓梯啦。"],["我","走樓梯的時候，旁邊有人陪嗎？"],["阿嬤","兒子說怕我摔，每次都要他跟在後面。他不在，我就不下樓。"]],a:5,key:"每次都要他跟在後面",y:"阿嬤說自己可以，但每次都要兒子在後面跟著，屬於「需要別人給予監督」，5 分。"},
+{k:"b5",w:"賴阿公，89 歲，住電梯大樓",L:[["我","阿公，您還會走樓梯嗎？"],["阿公","樓梯我已經沒辦法了，膝蓋撐不住。現在出門都坐電梯。"]],a:0,key:"樓梯我已經沒辦法了",y:"已經無法上下樓梯，0 分。住電梯大樓不影響評分，評的是上下樓梯的能力。"},
+{k:"b6",w:"江阿嬤，84 歲，腰椎退化",t:1,L:[["我","阿嬤，衣服、褲子、鞋子、襪子，哪一樣需要別人幫忙？"],["阿嬤","衣服褲子我自己穿，鞋子是魔鬼氈的，自己黏。就是襪子，腰彎不下去，要孫女幫我穿。"]],a:5,key:"要孫女幫我穿",y:"大部分自己完成，只有襪子要人幫，對應「需協助，但自己至少可以執行一半以上」，5 分。鞋襪也包含在這一項。"},
+{k:"b6",w:"羅阿公，80 歲，手指關節炎",L:[["我","阿公，穿衣服需要別人幫忙嗎？"],["阿公","我自己穿啊。扣子扣得比較慢，但都是我自己來。鞋子穿那種直接套的。"]],a:10,key:"都是我自己來",y:"雖然比較慢，但衣褲鞋襪都自己完成，10 分。動作慢不等於需要協助。"},
+{k:"b6",w:"何阿嬤，88 歲，肩關節活動受限",L:[["我","阿嬤，您穿衣服是自己穿嗎？"],["阿嬤","都是她（看護）幫我穿的，我手抬不起來。"],["觀察","換衣服時，阿嬤只會把手伸進袖子，其他步驟都由看護完成。"]],a:0,key:"其他步驟都由看護完成",y:"只能配合伸手，穿脫的動作幾乎都由看護完成，沒有達到「自己執行一半以上」，0 分。"},
+{k:"b7",w:"高阿公，83 歲，習慣性便秘",t:1,L:[["我","阿公，最近一個月，大便有沒有來不及的時候？"],["阿公","沒有。我是會便秘，三四天沒大便，就自己塞一顆甘油球。"]],a:10,key:"自己塞一顆甘油球",y:"沒有失禁，便秘時自己使用甘油球，定義寫「便秘時可自行使用栓劑、甘油球」，10 分。"},
+{k:"b7",w:"潘阿嬤，86 歲",L:[["我","阿嬤，最近一個月，大便有沒有來不及、弄到褲子的時候？"],["阿嬤","有兩次來不及跑廁所，就弄到褲子了。其他時候都可以。"]],a:5,key:"有兩次來不及跑廁所",y:"大部分時間能控制，偶爾失禁，5 分。"},
+{k:"b7",w:"曾阿公，90 歲，中風後臥床",L:[["我","阿公，大便的時候您會感覺到嗎？"],["阿公","我感覺不到，都是看護發現了才幫我清。"]],a:0,key:"都是看護發現了才幫我清",y:"無法控制，完全依賴別人處理，0 分。"},
+{k:"b8",w:"古阿嬤，79 歲",L:[["我","阿嬤，最近一個月有沒有漏尿的情形？"],["阿嬤","沒有漏尿啦。晚上會起來尿一兩次，都自己去廁所。"]],a:10,key:"沒有漏尿啦",y:"沒有失禁，夜尿但能自己如廁，10 分。夜尿次數不是這一題的評分重點。"},
+{k:"b8",w:"葉阿嬤，82 歲，生過四個孩子",t:1,L:[["我","阿嬤，咳嗽或打噴嚏的時候，會不會漏尿？"],["阿嬤","會漏一點點，一個禮拜一兩次吧。"],["我","那您怎麼處理？"],["阿嬤","我自己墊護墊，自己換。"]],a:5,key:"會漏一點點",y:"雖然自己會換護墊，但有偶爾失禁的情形，所以是 5 分，不是 10 分。長輩常覺得漏一點不算什麼，要主動問咳嗽、打噴嚏時的情形。"},
+{k:"b8",w:"方阿公，87 歲，留置導尿管",L:[["我","阿公，您的尿管平常是誰處理的？"],["阿公","我有插尿管，尿袋滿了都是我女兒幫我倒，也是她幫我換。"]],a:0,key:"都是我女兒幫我倒",y:"使用導尿管，處理完全依賴別人，0 分。"},
+{k:"b9",w:"石阿公，80 歲",L:[["我","阿公，早上刷牙、洗臉、刮鬍子都是自己來嗎？"],["阿公","每天早上自己刷牙洗臉，刮鬍子用電動的，也是自己來。"]],a:5,key:"也是自己來",y:"盥洗和刮鬍子都自己完成，5 分。"},
+{k:"b9",w:"姚阿嬤，85 歲，五十肩",t:1,L:[["我","阿嬤，早上刷牙、洗臉、梳頭是自己來嗎？"],["阿嬤","刷牙洗臉我自己來。頭髮喔，手舉不高，都是媳婦幫我梳。"]],a:0,key:"都是媳婦幫我梳",y:"個人修飾包含洗手、洗臉、刷牙、梳頭、刮鬍子，梳頭要人幫，就是「需要別人協助」，0 分。這一項只有 5 分和 0 分，沒有中間分數。"},
+{k:"b9",w:"邱阿公，88 歲，中風後",L:[["我","阿公，刷牙洗臉是自己來嗎？"],["阿公","臉都是看護幫我擦的，牙齒也是她幫我刷。"]],a:0,key:"牙齒也是她幫我刷",y:"盥洗由看護完成，0 分。"},
+{k:"b10",w:"柯阿嬤，81 歲",L:[["我","阿嬤，洗澡是自己洗嗎？洗頭、洗背、擦乾需要人幫忙嗎？"],["阿嬤","我自己洗。浴室有洗澡椅，我坐著洗，洗完自己擦乾。"]],a:5,key:"洗完自己擦乾",y:"使用洗澡椅，但全程自己完成，5 分。"},
+{k:"b10",w:"涂阿公，84 歲，肩膀僵硬",t:1,L:[["我","阿公，洗澡是自己洗嗎？"],["阿公","我自己洗，就是背後搓不到，我太太會進來幫我搓一下背、沖一下。"]],a:0,key:"幫我搓一下背",y:"洗澡只有 5 分和 0 分。只要洗澡過程中有人協助，即使只是洗背，就是「協助下完成」，0 分。"},
+{k:"b10",w:"鍾阿嬤，83 歲",t:1,L:[["我","阿嬤，洗澡是自己洗嗎？"],["阿嬤","我自己應該是可以洗啦……可是媳婦怕我在浴室跌倒，都幫我洗。我已經一年多沒有自己洗了。"]],a:0,key:"我已經一年多沒有自己洗了",y:"巴氏量表記錄的是平常實際怎麼做，不是「應該做得到」。阿嬤目前都由媳婦幫忙洗，所以是 0 分。可以在備註寫下「阿嬤認為自己能洗」，這是之後復能訓練可以討論的目標。"},
+{k:"i1",w:"白阿嬤，76 歲",L:[["我","阿嬤，您平常買菜、買東西是自己去嗎？"],["阿嬤","我每天自己去菜市場，菜、米、衛生紙都自己買。要買衣服，也是自己搭車去市區買。"]],a:3,key:"也是自己搭車去市區買",y:"日常用品和較大的購物都自己完成，3 分。"},
+{k:"i1",w:"顏阿公，82 歲",t:1,L:[["我","阿公，您平常買東西是自己去嗎？"],["阿公","巷口的便利商店我自己去，買報紙、買麵包可以。家裡要買衣服、電鍋這種的，都是兒子開車載我去大賣場。"]],a:2,key:"買報紙、買麵包可以",y:"能自己買日常用品，但其他購物要靠兒子，對應「獨立購買日常生活用品」，2 分。"},
+{k:"i1",w:"康阿嬤，85 歲，記性變差",L:[["我","阿嬤，您會自己去市場嗎？"],["阿嬤","我不敢自己去。每次去市場都要女兒陪我，她幫我提、幫我算錢。"]],a:1,key:"每次去市場都要女兒陪我",y:"每次購物都要有人陪，1 分。"},
+{k:"i2",w:"溫阿公，75 歲，務農",L:[["我","阿公，您出門都怎麼去？"],["阿公","我還在騎機車啦。騎去田裡、騎去廟口，不用人載。"]],a:4,key:"我還在騎機車啦",y:"能自己騎車外出，4 分。"},
+{k:"i2",w:"莊阿嬤，80 歲",L:[["我","阿嬤，您去醫院看病怎麼去？"],["阿嬤","我不會騎車。去醫院我自己搭公車，坐五站就到了。"]],a:3,key:"我自己搭公車",y:"能自己搭乘大眾運輸工具，3 分。"},
+{k:"i2",w:"戴阿公，84 歲，視力退化",t:1,L:[["我","阿公，您出門會搭公車嗎？"],["阿公","公車路線我看不清楚，不敢搭。要去哪裡，就自己叫計程車，跟司機講地址就好。"]],a:2,key:"自己叫計程車",y:"能自己搭計程車，但不會搭大眾運輸，2 分。和 1 分的差別在於有沒有人陪。"},
+{k:"i2",w:"馬阿嬤，87 歲，怕跌倒",L:[["我","阿嬤，您會自己出門嗎？"],["阿嬤","我自己不敢出門。女兒陪我的話，可以坐計程車去醫院。"]],a:1,key:"女兒陪我的話",y:"有人陪同才能搭計程車外出，1 分。"},
+{k:"i3",w:"薛阿嬤，77 歲",L:[["我","阿嬤，家裡三餐是誰煮的？"],["阿嬤","都是我煮。想要煮什麼我自己決定，自己去買菜，煮好擺上桌，全家五個人吃。"]],a:3,key:"想要煮什麼我自己決定",y:"從計畫菜色、買菜到烹煮擺設都自己完成，3 分。"},
+{k:"i3",w:"傅阿嬤，83 歲",t:1,L:[["我","阿嬤，您自己會煮飯嗎？"],["阿嬤","會啊。菜都是媳婦買好、洗好、切好放冰箱，我中午自己拿出來炒一炒，煮一頓自己吃。"]],a:2,key:"菜都是媳婦買好、洗好、切好",y:"阿嬤會煮，但材料都是別人準備好的，對應「如果準備好一切佐料，會做一頓適當的飯菜」，2 分。只問「會不會煮」容易給到 3 分。"},
+{k:"i3",w:"宋阿公，86 歲",L:[["我","阿公，中午您吃什麼？"],["阿公","我不會煮。媳婦早上煮好放在電鍋裡，中午我自己按電鍋熱來吃。"]],a:1,key:"我自己按電鍋熱來吃",y:"只會把做好的飯菜加熱，1 分。"},
+{k:"i4",w:"卓阿嬤，74 歲",L:[["我","阿嬤，家裡的家事您做哪些？"],["阿嬤","家裡我自己掃、自己拖地，窗戶一個月擦一次。只有搬沙發那種重的，才叫兒子來。"]],a:4,key:"窗戶一個月擦一次",y:"能做擦地板、擦窗戶等較繁重的家事，只有偶爾需要協助，4 分。"},
+{k:"i4",w:"鄧阿公，82 歲，腰痛",L:[["我","阿公，家裡的家事您會做嗎？"],["阿公","洗碗、疊棉被我會做。拖地彎不下去，都是女兒來拖。"]],a:3,key:"洗碗、疊棉被我會做",y:"只能做洗碗、疊被等簡單家事，3 分。"},
+{k:"i4",w:"曹阿嬤，85 歲，獨居",t:1,L:[["我","阿嬤，家裡是誰在打掃的？"],["阿嬤","我自己啊，我每天都有掃地、洗碗。"],["觀察","客廳地上有不少灰塵和食物碎屑，碗槽裡洗過的碗還有明顯油漬。"]],a:2,key:"洗過的碗還有明顯油漬",y:"阿嬤有在做家事，但觀察到家中沒有達到可被接受的整潔程度，2 分。只聽口述會給太高的分數，到家訪視時要看環境。"},
+{k:"i5",w:"呂阿嬤，78 歲",L:[["我","阿嬤，衣服是誰洗的？"],["阿嬤","我自己丟洗衣機洗，自己晾、自己收。"]],a:2,key:"自己晾、自己收",y:"所有衣物自己清洗，2 分。"},
+{k:"i5",w:"歐阿公，83 歲",L:[["我","阿公，您的衣服是誰洗的？"],["阿公","內衣褲、襪子我自己在浴室用手搓一搓。大件的外套、褲子都給媳婦洗。"]],a:1,key:"內衣褲、襪子我自己",y:"只清洗小件衣物，1 分。"},
+{k:"i5",w:"田阿嬤，89 歲",L:[["我","阿嬤，您還會自己洗衣服嗎？"],["阿嬤","我都沒在洗了，衣服都是看護洗的，我手沒力。"]],a:0,key:"衣服都是看護洗的",y:"完全依賴他人洗衣，0 分。"},
+{k:"i6",w:"余阿公，77 歲",L:[["我","阿公，您會自己打電話嗎？"],["阿公","手機我會用啊。要打給誰就從通訊錄找，沒存的號碼我自己按。"]],a:3,key:"沒存的號碼我自己按",y:"能查號碼、撥號，獨立使用電話，3 分。"},
+{k:"i6",w:"葛阿嬤，84 歲",t:1,L:[["我","阿嬤，您會自己打電話嗎？"],["阿嬤","我只會打給我女兒，孫子幫我設好一個鍵，按了就打過去。別人的號碼我不會打。"]],a:2,key:"別人的號碼我不會打",y:"只能撥熟悉的號碼（設定好的快速鍵），2 分。追問「不常打的號碼會不會打」，才分得出 3 分和 2 分。"},
+{k:"i6",w:"嚴阿公，88 歲，視力不好",L:[["我","阿公，電話響的時候您會接嗎？"],["阿公","電話響我會接。要我自己打，我不會，那個按鍵看不清楚。"]],a:1,key:"要我自己打，我不會",y:"只會接電話，不會撥電話，1 分。"},
+{k:"i7",w:"阮阿嬤，76 歲，高血壓、糖尿病",L:[["我","阿嬤，您的藥是誰分的？"],["阿嬤","我自己。血壓藥、糖尿病藥，早上吃哪幾顆、晚上吃哪幾顆我都知道，不用人提醒。"]],a:3,key:"不用人提醒",y:"能自己在正確的時間吃正確的藥，3 分。"},
+{k:"i7",w:"孫阿公，85 歲",t:1,L:[["我","阿公，您的藥是誰分的？"],["阿公","我女兒每個禮拜幫我分好在藥盒裡，早中晚一格一格的，我照著格子自己吃。"]],a:1,key:"我女兒每個禮拜幫我分好",y:"藥物份量由女兒事先準備好，阿公只是照格子吃，對應「如果事先準備好服用的藥物份量，可自行服用」，1 分。不是 2 分的「需要提醒」。"},
+{k:"i7",w:"簡阿嬤，82 歲",t:1,L:[["我","阿嬤，您的藥是自己分的嗎？"],["阿嬤","藥我自己拿、自己分，可是常常忘記吃。現在媳婦每天晚上會提醒我：「媽，吃藥喔。」"]],a:2,key:"媳婦每天晚上會提醒我",y:"自己分藥，但需要別人提醒，2 分。和上一題比較：別人提醒是 2 分，別人幫忙分藥是 1 分。"},
+{k:"i8",w:"魏阿公，78 歲，退休公務員",L:[["我","阿公，家裡的錢是誰在管的？"],["阿公","錢我自己管。自己去郵局領錢、繳水電，存款也是自己處理。"]],a:2,key:"存款也是自己處理",y:"日常花費和銀行事務都自己處理，2 分。"},
+{k:"i8",w:"侯阿嬤，83 歲",t:1,L:[["我","阿嬤，平常買東西的錢是自己算嗎？"],["阿嬤","買菜的錢我自己算，找錢也知道。去銀行領錢、辦定存，就要兒子陪我去辦。"]],a:1,key:"就要兒子陪我去辦",y:"日常購買可以自己處理，銀行往來要人協助，1 分。"},
+{k:"i8",w:"祁阿公，87 歲，失智",L:[["我","阿公，您身上會帶錢嗎？"],["阿公","錢喔……都給我兒子管了。我拿錢去買東西，不知道要找多少。"]],a:0,key:"不知道要找多少",y:"連日常購買的找錢都無法處理，0 分。"}
+].map((q,i)=>Object.assign(q,{id:"q"+(i+1)}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="adl-iadl-practice-v1";
+let S={rec:{},name:"",sid:""};
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&r.rec)S=Object.assign(S,r);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const itemName=k=>(ITEMS[k].s==="A"?"ADL・":"IADL・")+ITEMS[k].n;
+const tagHtml=q=>`<span class="tag ${ITEMS[q.k].s==="I"?"i":""}">${esc(itemName(q.k))}</span>${q.t?'<span class="tag trap">易錯題</span>':""}`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const wrongIds=()=>Q.filter(q=>S.rec[q.id]&&!S.rec[q.id].ok).map(q=>q.id);
+
+let R={list:[],i:0,ans:{},start:Date.now(),label:""};
+
+function scopeList(v){if(v==="all")return Q;if(v==="A"||v==="I")return Q.filter(q=>ITEMS[q.k].s===v);if(v==="trap")return Q.filter(q=>q.t);return Q.filter(q=>q.k===v);}
+function startRound(list,label,keepOrder){
+ const n=+$("#selN").value;
+ let L=keepOrder?list:shuffle(list);if(!keepOrder&&n>0)L=L.slice(0,n);
+ R={list:L.map(q=>q.id),i:0,ans:{},start:Date.now(),label};render();
+}
+function stats(){
+ const ids=Object.keys(S.rec);const ok=ids.filter(id=>S.rec[id].ok).length;
+ $("#stDone").textContent=ids.length+" / "+Q.length;
+ $("#stRate").textContent=ids.length?Math.round(ok/ids.length*100)+"%":"–";
+ $("#stWrong").textContent=wrongIds().length;
+ $("#btnRedo").disabled=!wrongIds().length;
+}
+function defHtml(k,ans){
+ const it=ITEMS[k];
+ return `<h2>${esc(itemName(k))}｜評分定義</h2><ul class="defs">${it.o.map(([s,t])=>`<li${ans===s?' style="color:var(--ok);font-weight:700"':""}><b>${s}</b><span>${esc(t)}</span></li>`).join("")}</ul><div class="ask"><b>建議問法</b><br>${esc(it.ask)}</div><p class="tip">${esc(it.tip)}</p>`;
+}
+function lineHtml(q,[sp,tx],reveal){
+ let h=esc(tx);if(reveal&&q.key&&tx.includes(q.key))h=h.replace(esc(q.key),`<mark>${esc(q.key)}</mark>`);
+ const cls=sp==="我"?"me":sp==="觀察"?"obs":"";
+ return `<div class="ln"><span class="sp ${cls}">${esc(sp==="我"?"評估者":sp)}</span><span>${h}</span></div>`;
+}
+function render(){
+ stats();
+ const st=$("#stage");
+ if(R.i>=R.list.length){renderEnd();return;}
+ const q=Q.find(x=>x.id===R.list[R.i]);const a=R.ans[q.id];const done=a!==undefined;
+ const it=ITEMS[q.k];
+ st.innerHTML=`<article class="card ${done?"done":""}" aria-live="polite">
+  <div class="qhead"><div>${tagHtml(q)}</div><span class="tip" style="margin:0">第 ${R.i+1} / ${R.list.length} 題</span></div>
+  <div class="who">${esc(q.w)}</div>
+  ${q.L.map(l=>lineHtml(q,l,done)).join("")}
+  <p class="q">依照這段情境，「${esc(it.n)}」應該給幾分？</p>
+  <div class="opts">${it.o.map(([s,t])=>{let c="";if(done){if(s===q.a)c="right";else if(s===a)c="wrong";}
+   return `<button class="opt ${c}" data-s="${s}" ${done?"disabled":""}><span class="s">${s}</span><span>${esc(t)}</span></button>`;}).join("")}</div>
+  ${done?`<div class="fb ${a===q.a?"ok":"no"}"><h3>${a===q.a?"答對了，"+q.a+" 分":"這題是 "+q.a+" 分，你選了 "+a+" 分"}</h3><p>${esc(q.y)}</p></div>`:""}
+  <div class="nav2">${R.i>0?'<button class="btn" id="bPrev">上一題</button>':""}${done?`<button class="btn fill" id="bNext">${R.i+1<R.list.length?"下一題":"看結果"}</button>`:""}</div>
+ </article>`;
+ $("#defBox").innerHTML=done?defHtml(q.k,q.a):`<h2>${esc(itemName(q.k))}｜建議問法</h2><div class="ask">${esc(it.ask)}</div><p class="tip">先自己判斷，作答後這裡會出現完整的評分定義和這一項的判斷重點。</p>`;
+ $("#progT").textContent="本回合｜"+(R.label||"自選");
+ $("#dots").innerHTML=R.list.map((id,i)=>{const q2=Q.find(x=>x.id===id);const v=R.ans[id];const c=v===undefined?(i===R.i?"cur":""):(v===q2.a?"ok":"no");return `<button class="dot ${c}" data-i="${i}" aria-label="第 ${i+1} 題">${i+1}</button>`;}).join("");
+}
+function renderEnd(){
+ const ids=R.list;const ok=ids.filter(id=>R.ans[id]===Q.find(q=>q.id===id).a).length;
+ const wrong=ids.filter(id=>R.ans[id]!==undefined&&R.ans[id]!==Q.find(q=>q.id===id).a);
+ const mins=Math.max(1,Math.round((Date.now()-R.start)/60000));
+ const d=new Date();const ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+ $("#stage").innerHTML=`<div class="card end">
+  <div class="tip" style="margin:0">本回合完成</div>
+  <div class="big">${ok} / ${ids.length}</div>
+  <div>答對率 ${ids.length?Math.round(ok/ids.length*100):0}%，用時約 ${mins} 分鐘</div>
+  ${wrong.length?`<div class="wl"><b>答錯的題目：</b>${wrong.map(id=>{const q=Q.find(x=>x.id===id);return esc(itemName(q.k)+"（"+q.w.split("，")[0]+"）");}).join("、")}</div>`:""}
+  <div class="nav2" style="justify-content:center">${wrong.length?'<button class="btn fill" id="bRedoR">重做這回合錯題</button>':""}<button class="btn" id="bAgain">再抽一回</button></div>
+  <div class="cert" id="cert"><h3>練習完成紀錄</h3>
+   <div class="row"><label for="inName">姓名</label><input id="inName" value="${esc(S.name)}" autocomplete="name"></div>
+   <div class="row"><label for="inSid">學號</label><input id="inSid" value="${esc(S.sid)}"></div>
+   <div class="row"><span>範圍</span><span>${esc(R.label||"自選")}</span></div>
+   <div class="row"><span>成績</span><span><b>${ok} / ${ids.length}</b>（${ids.length?Math.round(ok/ids.length*100):0}%）</span></div>
+   <div class="row"><span>完成</span><span>${ds}</span></div>
+   <p class="tip">填好姓名和學號後截圖，上傳到創課。</p></div></div>`;
+ $("#defBox").innerHTML=`<h2>下一步</h2><p class="tip" style="margin:0">到「題庫」頁可以看每一題的狀態，也可以只挑某一項重練。累積答錯的題目，按上方「只練錯題」就能全部重做。</p>`;
+ $("#dots").innerHTML=ids.map((id,i)=>{const q=Q.find(x=>x.id===id);const v=R.ans[id];return `<button class="dot ${v===undefined?"":v===q.a?"ok":"no"}" data-i="${i}" aria-label="第 ${i+1} 題">${i+1}</button>`;}).join("");
+}
+$("#stage").addEventListener("click",e=>{
+ const o=e.target.closest(".opt");
+ if(o&&!o.disabled){const q=Q.find(x=>x.id===R.list[R.i]);const s=+o.dataset.s;R.ans[q.id]=s;
+  const prev=S.rec[q.id]||{n:0};S.rec[q.id]={ok:s===q.a,n:prev.n+1,last:s};save();render();return;}
+ if(e.target.id==="bNext"){R.i++;render();$("#stage").scrollIntoView({block:"start",behavior:"smooth"});}
+ if(e.target.id==="bPrev"){R.i--;render();}
+ if(e.target.id==="bAgain")startRound(scopeList($("#selScope").value),$("#selScope").selectedOptions[0].textContent);
+ if(e.target.id==="bRedoR"){const w=R.list.filter(id=>R.ans[id]!==Q.find(q=>q.id===id).a).map(id=>Q.find(q=>q.id===id));startRound(w,"重做錯題",true);}
+});
+$("#stage").addEventListener("input",e=>{if(e.target.id==="inName"){S.name=e.target.value;save();}if(e.target.id==="inSid"){S.sid=e.target.value;save();}});
+$("#dots").addEventListener("click",e=>{const b=e.target.closest(".dot");if(!b)return;R.i=+b.dataset.i;render();});
+const scopes=[["all","全部 "+Q.length+" 題"],["A","ADL（巴氏量表）"],["I","IADL"],["trap","只練易錯題"]].concat(Object.keys(ITEMS).map(k=>[k,itemName(k)]));
+$("#selScope").innerHTML=scopes.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");
+$("#btnNew").addEventListener("click",()=>startRound(scopeList($("#selScope").value),$("#selScope").selectedOptions[0].textContent));
+$("#btnRedo").addEventListener("click",()=>startRound(Q.filter(q=>wrongIds().includes(q.id)),"只練錯題"));
+
+/* bank */
+const F={scale:"all",item:"all",stat:"all"};
+function chips(el,key,opts){el.innerHTML=opts.map(([v,t])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${F[key]===v}">${esc(t)}</button>`).join("");}
+function bankList(){return Q.filter(q=>(F.scale==="all"||ITEMS[q.k].s===F.scale)&&(F.item==="all"||q.k===F.item)&&(F.stat==="all"||(F.stat==="trap"?q.t:F.stat==="nd"?!S.rec[q.id]:F.stat==="ok"?S.rec[q.id]&&S.rec[q.id].ok:S.rec[q.id]&&!S.rec[q.id].ok)));}
+function renderBank(){
+ chips($("#fScale"),"scale",[["all","全部量表"],["A","ADL"],["I","IADL"]]);
+ chips($("#fItem"),"item",[["all","全部項目"]].concat(Object.keys(ITEMS).filter(k=>F.scale==="all"||ITEMS[k].s===F.scale).map(k=>[k,ITEMS[k].n])));
+ chips($("#fStat"),"stat",[["all","全部狀態"],["nd","還沒練"],["ok","答對"],["no","答錯"],["trap","易錯題"]]);
+ const L=bankList();
+ $("#bankN").textContent=`共 ${L.length} 題。點一題開始練，會接著練這個篩選結果裡的其他題。`;
+ $("#bank").innerHTML=L.length?L.map(q=>{const r=S.rec[q.id];const st=!r?'<span class="st nd">還沒練</span>':r.ok?'<span class="st ok">答對</span>':'<span class="st no">答錯</span>';
+  const first=q.L.find(l=>l[0]!=="我")||q.L[0];
+  return `<button class="bk" data-id="${q.id}"><span class="t">${tagHtml(q)}${st}</span><span class="w">${esc(q.w)}</span><span class="x">${esc(first[1])}</span></button>`;}).join(""):'<p class="tip">沒有符合的題目，換個篩選條件試試。</p>';
+}
+$("#v-bank").addEventListener("click",e=>{
+ const c=e.target.closest(".chip");if(c){F[c.dataset.k]=c.dataset.v;if(c.dataset.k==="scale")F.item="all";renderBank();return;}
+ const b=e.target.closest(".bk");if(b){const L=bankList();const i=L.findIndex(q=>q.id===b.dataset.id);startRound(L.slice(i).concat(L.slice(0,i)),"題庫篩選",true);show("play");}
+});
+function renderRef(){
+ const card=k=>`<div class="card"><h3>${esc(ITEMS[k].n)}</h3><ul class="defs">${ITEMS[k].o.map(([s,t])=>`<li><b>${s}</b><span>${esc(t)}</span></li>`).join("")}</ul><div class="ask"><b>建議問法</b><br>${esc(ITEMS[k].ask)}</div><p class="tip">${esc(ITEMS[k].tip)}</p></div>`;
+ $("#refA").innerHTML=Object.keys(ITEMS).filter(k=>ITEMS[k].s==="A").map(card).join("");
+ $("#refI").innerHTML=Object.keys(ITEMS).filter(k=>ITEMS[k].s==="I").map(card).join("");
+}
+function show(v){
+ for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.v===v);
+ for(const id of ["play","bank","ref"])$("#v-"+id).hidden=id!==v;
+ if(v==="bank")renderBank();if(v==="play")render();
+}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v);});
+renderRef();
+startRound(Q,"全部 "+Q.length+" 題");
+window.__adlPractice={Q,ITEMS};
+}
+</script>
+</body>
+</html>
