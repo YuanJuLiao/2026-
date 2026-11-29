@@ -112,8 +112,14 @@ h3{font-size:1.05rem;margin:1.1em 0 .5em}
 .timer.low{color:var(--bad)}
 textarea.ans{width:100%;min-height:220px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);line-height:1.8;resize:vertical}
 .frame{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin-top:12px}
-.frame h4{margin:0 0 6px;color:var(--accent);font-size:.95rem}
-.frame ul{margin:0;padding-left:1.1em}.frame li{margin:.35em 0}
+.frame h4{margin:0 0 6px;color:var(--accent);font-size:1rem}
+.frame ul{margin:.2em 0 0;padding-left:1.2em}.frame li{margin:.35em 0}
+.frame p{margin:.2em 0 0}
+.fpart{margin-top:12px}
+.flab{display:inline-block;font-size:.78rem;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:1px 8px}
+.fsec{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.fsec b{color:var(--ink)}
+.ftip{margin-top:12px;font-size:.9rem;border-top:1px dashed var(--accent);padding-top:8px}
 .keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .keys span{font-size:.8rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .prompt{white-space:pre-wrap}
@@ -255,16 +261,22 @@ function renderSubject(pid,key){
 }
 
 /* ----- essay & composition ----- */
-function frameHTML(f){
+function frameHTML(f,title){
   if(!f)return '';
-  var h='<div class="frame"><h4>作答架構與關鍵概念</h4><ul>';
-  f.points.forEach(function(x){h+='<li>'+esc(x)+'</li>';});
-  h+='</ul>';
-  if(f.keys&&f.keys.length){h+='<div class="keys">'+f.keys.map(function(k){return '<span>'+esc(k)+'</span>';}).join('')+'</div>';}
+  var h='<div class="frame"><h4>'+(title||'作答架構')+'</h4>';
+  if(f.sec){
+    if(f.intro)h+='<div class="fpart"><span class="flab">前言（破題）</span><p>'+esc(f.intro)+'</p></div>';
+    h+='<div class="fpart"><span class="flab">本文</span>';
+    f.sec.forEach(function(s){h+='<div class="fsec"><b>'+esc(s[0])+'</b><ul>'+s[1].map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';});
+    h+='</div>';
+    if(f.end)h+='<div class="fpart"><span class="flab">結論</span><p>'+esc(f.end)+'</p></div>';
+  }else if(f.points){h+='<ul>'+f.points.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';}
+  if(f.keys&&f.keys.length){h+='<div class="fpart"><span class="flab">關鍵詞（作答時寫出來可加分）</span><div class="keys">'+f.keys.map(function(k){return '<span>'+esc(k)+'</span>';}).join('')+'</div></div>';}
+  if(f.tip)h+='<div class="ftip">答題提醒：'+esc(f.tip)+'</div>';
   return h+'</div>';
 }
 function essayBlock(p,key,list){
-  var h='<div class="card"><div class="row" style="justify-content:space-between"><b>申論題（每題 25 分，共 90 分鐘）</b><span class="row"><span class="timer" id="eTimer"></span><button class="btn sm" id="eStart">開始計時 90 分鐘</button></span></div><p class="small muted" style="margin-bottom:0">建議先在下方作答框寫出架構或全文，再點「看作答架構」對照。答案會自動存在本機瀏覽器。</p></div>';
+  var h='<div class="card"><div class="row" style="justify-content:space-between"><b>申論題（每題 25 分，共 90 分鐘）</b><span class="row"><span class="timer" id="eTimer"></span><button class="btn sm" id="eAll">全部展開架構</button><button class="btn sm" id="eStart">開始計時 90 分鐘</button></span></div><p class="small muted" style="margin-bottom:0">建議先在下方作答框寫出架構或全文，再點「看作答架構」對照。答案會自動存在本機瀏覽器。</p></div>';
   list.forEach(function(q,i){
     var id='ess|'+p.id+'|'+key+'|'+q.no;
     h+='<div class="card"><div class="qhead"><span>第'+q.no+'題</span><span>'+(q.score||25)+' 分</span></div><p class="qtext">'+esc(q.q)+'</p>'+
@@ -279,7 +291,7 @@ function compBlock(p,sub){
   return '<div class="card"><div class="qhead"><span>甲、作文（80 分）</span><span>建議 80–90 分鐘</span></div><div class="prompt">'+esc(sub.composition)+'</div>'+
    '<textarea class="ans" data-sid="'+id+'" style="margin-top:12px" placeholder="先列大綱，再寫全文">'+esc(load(id,''))+'</textarea>'+
    '<div class="row" style="justify-content:space-between;margin-top:8px"><span class="small muted" data-cnt="'+id+'"></span><button class="btn sm" data-fr="comp">看寫作架構</button></div>'+
-   '<div data-frbox="comp" hidden>'+frameHTML(sub.compFrame?{points:sub.compFrame.points,keys:[]}:null)+'</div></div>';
+   '<div data-frbox="comp" hidden>'+frameHTML(sub.compFrame,'寫作架構')+'</div></div>';
 }
 function bindEssay(p,key){
   app.querySelectorAll('textarea.ans').forEach(function(t){
@@ -288,6 +300,8 @@ function bindEssay(p,key){
     upd();t.oninput=function(){save(id,t.value);upd();};
   });
   app.querySelectorAll('[data-fr]').forEach(function(b){b.onclick=function(){var box=app.querySelector('[data-frbox="'+b.dataset.fr+'"]');box.hidden=!box.hidden;b.textContent=box.hidden?(b.dataset.fr==='comp'?'看寫作架構':'看作答架構'):'收起';};});
+  var ea=el('eAll');
+  if(ea)ea.onclick=function(){var boxes=app.querySelectorAll('[data-frbox]');var open=ea.dataset.open!=='1';boxes.forEach(function(b){b.hidden=!open;});app.querySelectorAll('[data-fr]').forEach(function(b){b.textContent=open?'收起':(b.dataset.fr==='comp'?'看寫作架構':'看作答架構');});ea.dataset.open=open?'1':'0';ea.textContent=open?'全部收起':'全部展開架構';};
   var st=el('eStart');
   if(st)st.onclick=function(){
     stopTimer();var end=Date.now()+90*60000;st.textContent='重新計時';
