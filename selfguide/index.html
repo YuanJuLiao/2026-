@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>期末自我盤點｜我的使用說明書</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#f3ece3; --ink-dim:rgba(243,236,227,.74); --ink-faint:rgba(243,236,227,.42); --line:rgba(243,236,227,.2);
+  --rust:#9c4520; --rust-hi:#c0602f; --gold:#c9a45c;
+  --bg:#15100d; --tint:rgba(176,112,44,.30);
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.8;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:0;transition:background 1s ease;
+  background:radial-gradient(ellipse 75% 55% at 88% 8%,var(--tint),transparent 70%),
+             radial-gradient(ellipse 60% 45% at 5% 95%,rgba(0,0,0,.6),transparent 70%),
+             linear-gradient(165deg,#221914 0%,#110c0a 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.16;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 200px rgba(0,0,0,.75)}
+#app{position:relative;z-index:2;max-width:660px;margin:0 auto;padding:30px 26px 150px;min-height:100vh}
+.card{animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.topbar{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--ink)}
+.topbar .pg{font-family:var(--serif);font-size:18px;letter-spacing:.12em}
+.dash{width:46px;height:3px;background:var(--gold);margin:56px 0 24px}
+
+/* cover */
+.cover h1{font-family:var(--serif);font-weight:900;font-size:clamp(36px,9.5vw,56px);line-height:1.32;letter-spacing:.02em;margin-bottom:26px}
+.cover h1 .q{color:var(--gold);font-size:.9em;margin-right:.08em}
+.cover .sub{font-weight:700;font-size:18px;line-height:2;margin-bottom:38px}
+.cover .sub span{display:block}
+.meta-in{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:26px}
+.meta-in label{display:block;font-size:14px;color:var(--ink-faint);margin-bottom:4px;letter-spacing:.05em}
+.note{border-left:3px solid var(--rust-hi);padding-left:16px;color:var(--ink-dim);font-size:15px;line-height:1.85;margin:30px 0 0}
+.sign{margin-top:42px;font-family:var(--serif);font-size:15px;color:var(--ink-faint);letter-spacing:.1em}
+
+/* question */
+.qhead{display:flex;align-items:flex-start;gap:14px}
+.num{flex:none;width:36px;height:36px;margin-top:.38em;border-radius:50%;background:var(--ink);color:#1b130f;font-family:var(--serif);font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+.qhead h2{font-family:var(--serif);font-weight:900;font-size:clamp(27px,6.8vw,38px);line-height:1.35;letter-spacing:.02em}
+.label{display:inline-block;background:var(--rust);color:#fff;font-weight:700;font-size:18px;letter-spacing:.05em;padding:5px 16px;margin:22px 0 18px}
+.hint{border-left:3px solid var(--rust-hi);padding-left:16px;color:var(--ink-dim);font-size:17px;line-height:1.9}
+.rule{height:1px;background:var(--line);margin:34px 0 26px}
+
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
+.chip{font:inherit;font-size:15px;color:var(--ink-dim);background:transparent;border:1px solid rgba(243,236,227,.34);border-radius:999px;padding:5px 15px;cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:#1b130f;border-color:var(--ink);font-weight:500}
+.fl{display:block;font-size:14px;color:var(--ink-faint);letter-spacing:.05em;margin:0 0 6px}
+.field{margin-bottom:20px}
+textarea,input[type=text],input[type=number]{width:100%;font:inherit;font-size:17px;color:var(--ink);background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:2px;padding:12px 15px;outline:none;transition:border-color .2s,background .2s}
+textarea{min-height:130px;resize:vertical;line-height:1.8}
+textarea.sm{min-height:72px}
+textarea:focus,input:focus{border-color:var(--gold);background:rgba(255,255,255,.07)}
+::placeholder{color:rgba(243,236,227,.3)}
+
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:16px}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow span{flex:1;font-size:15px;color:var(--ink-dim)}
+.hrow input{width:82px;text-align:center;padding:8px 6px}
+.htotal{font-size:15px;color:var(--ink-dim);margin:6px 0 24px}
+.htrack{height:4px;background:var(--line);margin-top:8px;position:relative;overflow:hidden}
+.hbar{position:absolute;left:0;top:0;bottom:0;background:var(--gold);transition:width .3s}
+.htotal.over{color:#e48a5c}.htotal.over .hbar{background:#e48a5c}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(to top,rgba(17,12,10,.97) 62%,rgba(17,12,10,0));padding:30px 22px calc(18px + env(safe-area-inset-bottom))}
+.nav-in{max-width:660px;margin:0 auto}
+.dots{display:flex;justify-content:center;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--ink-faint);background:transparent;cursor:pointer;padding:0}
+.dot.done{background:var(--ink-faint)}
+.dot.cur{background:var(--gold);border-color:var(--gold);transform:scale(1.25)}
+.nav-btns{display:flex;justify-content:space-between;gap:12px}
+.btn{font:inherit;font-size:16px;font-weight:700;letter-spacing:.06em;color:var(--ink);background:transparent;border:1px solid rgba(243,236,227,.4);padding:10px 22px;cursor:pointer;transition:all .2s}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--rust);border-color:var(--rust);color:#fff}
+.btn.primary:hover{background:var(--rust-hi);border-color:var(--rust-hi)}
+.btn[disabled]{opacity:.25;cursor:default}
+
+/* summary */
+.doc h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,7.5vw,44px);line-height:1.35;margin-bottom:8px}
+.doc .who{color:var(--ink-dim);font-size:15px;letter-spacing:.06em;margin-bottom:34px}
+.sec{margin:40px 0 0}
+.sec h3{display:inline-block;background:var(--rust);color:#fff;font-size:17px;letter-spacing:.08em;padding:4px 14px;margin-bottom:18px}
+.item{border-left:3px solid var(--rust-hi);padding:2px 0 2px 16px;margin-bottom:22px;break-inside:avoid}
+.item h4{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.5;margin-bottom:4px}
+.item p{white-space:pre-wrap;color:var(--ink-dim);font-size:16px;line-height:1.85}
+.item .empty{color:var(--ink-faint);font-style:normal}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0 10px}
+.sendnote{color:var(--gold);font-size:15px;margin:26px 0 -18px;line-height:1.8}
+.care{margin-top:46px;padding:18px 20px;border:1px solid var(--line);color:var(--ink-dim);font-size:15px;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:9;background:var(--ink);color:#1b130f;font-weight:700;font-size:15px;padding:10px 20px;transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:480px){
+  #app{padding:24px 20px 150px}
+  .meta-in,.hours{grid-template-columns:1fr}
+  .dash{margin-top:44px}
+}
+@media print{
+  @page{margin:18mm 16mm}
+  body{background:#fff;color:#222;font-size:12pt}
+  .bg,.grain,.vignette,.nav,.actions,.toast,.no-print{display:none!important}
+  #app{max-width:none;padding:0}
+  .card{animation:none}
+  .doc h1{color:#222}
+  .doc .who,.item p{color:#333}
+  .sec h3{background:none;color:#8a3a18;border-bottom:1.5px solid #8a3a18;padding:0 0 2px}
+  .item{border-left-color:#c0602f}
+  .item .empty{color:#999}
+  .care{border-color:#ccc;color:#444}
+  .topbar{color:#666}.dash{background:#c9a45c;margin:20px 0 16px}
+}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div><div class="grain"></div><div class="vignette"></div>
+<main id="app"></main>
+<nav class="nav" id="nav" hidden>
+  <div class="nav-in">
+    <div class="dots" id="dots"></div>
+    <div class="nav-btns">
+      <button class="btn" id="prev">← 上一題</button>
+      <button class="btn primary" id="next">下一題 →</button>
+    </div>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const TEACHER = '廖苑如';
+const KEY = 'selfguide_nursing_2026_fall';
+/* 送出到導師的 Google 表單（回覆會進到連結的試算表） */
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScEyUOcd7tUp6wv2XUSYb2Z-ghKd7DA78rx5hA2h1LYuZ0r8w/formResponse';
+const ENTRY = {name:'entry.2006312857', cls:'entry.1326524160',
+  g1:'entry.1055852284', g2:'entry.1810619389', g3:'entry.1052952285', g4:'entry.84858158', g5:'entry.1458810578',
+  self:'entry.1742209012', teacher:'entry.1683641468'};
+
+const THEMES = {
+  body:{name:'身體與能量', tint:'rgba(176,112,44,.30)'},
+  mood:{name:'情緒',       tint:'rgba(158,56,30,.32)'},
+  time:{name:'時間與強項', tint:'rgba(128,116,58,.28)'},
+  value:{name:'在乎與擔心', tint:'rgba(128,62,74,.30)'},
+  life:{name:'未來與寒假', tint:'rgba(66,92,116,.34)'},
+  end:{name:'最後',       tint:'rgba(201,164,92,.22)'}
+};
+
+const Q = [
+ {id:'q1',theme:'body',title:'您的腦袋，什麼時候最清楚？',label:'找出您的黃金時段',
+  hint:'接下來留意一週：是早上第一堂課最有精神，還是晚上洗完澡才進入狀態？把背解剖生理、寫報告這類最燒腦的事放進那一段，比熬夜硬撐有效得多。',
+  chips:['清晨','上午','中午過後','傍晚','晚上','深夜'],textLabel:'再多說一點',
+  ph:'例如：我晚上九點到十一點最能專心，但早上八點的課常常腦袋空空…'},
+ {id:'q2',theme:'body',title:'吃了什麼，身體最舒服？',label:'身體會告訴您答案',
+  hint:'吃完兩小時內留意一下：會不會脹氣、想睡、上課撐不住？吃完覺得輕鬆的那幾樣記下來，忙的時候就當成自己的「固定菜單」。',
+  ph:'例如：學餐自助餐配青菜比較不會想睡；早餐吃太油，第一堂課一定昏…'},
+ {id:'q3',theme:'body',title:'做什麼事，能讓您真的回血？',label:'休息，不一定等於充電',
+  hint:'有些「休息」反而越休越累，例如滑手機滑到半夜。寫下三件做完真的會恢復力氣的事，下次累了就直接挑一件來做。',
+  fields:[['a','回血的事 1','例如：洗個熱水澡，早點睡'],['b','回血的事 2','例如：跟室友去散步'],['c','回血的事 3','例如：聽一張喜歡的專輯']],noText:true},
+ {id:'q4',theme:'mood',title:'什麼事最容易踩到您的線？',label:'先認出自己的地雷',
+  hint:'把最容易讓您一秒變臉的情境寫下來。認得出來，下次快踩到時，您就有機會先深呼吸、先離開一下。',
+  chips:['被否定','被催促','被拿來比較','計畫被打亂','被誤會','被忽略','說話被打斷'],textLabel:'最近一次是什麼情況？',
+  ph:'簡單寫就好，不用寫出別人的名字。'},
+ {id:'q5',theme:'mood',title:'在什麼狀態下，您最容易爆炸？',label:'很多時候，不是事情本身的錯',
+  hint:'睡眠不足、沒吃東西、考試週、在人群裡待太久……很多爆炸其實是身體先撐不住。先把這些基本需求照顧好，情緒管理才有地基。',
+  chips:['睡不夠','肚子餓','人太多太吵','考試週','事情全擠在一起','身體不舒服'],textLabel:'您可以先幫自己做什麼？',
+  ph:'例如：考試週前先把三餐準備好，不要空腹去圖書館…'},
+ {id:'q6',theme:'body',title:'您的身體，哪裡比較脆弱？',label:'先認識體質，才照顧得對',
+  hint:'容易感冒？一緊張就胃痛？熬夜隔天就頭痛？以後要輪班的護理人，更需要先摸清楚自己的身體，用適合自己的方式保養，而不是別人補什麼就跟著補。',
+  chips:['怕冷','容易感冒','一緊張就胃痛','不能熬夜','容易頭痛','腰痠背痛','容易過敏','睡不好'],textLabel:'您打算怎麼照顧它？',
+  ph:'例如：我一熬夜就喉嚨痛，所以報告至少提前兩天開始寫…'},
+ {id:'q7',theme:'value',title:'對您來說，什麼最重要？',label:'在乎什麼，就決定您怎麼選',
+  hint:'把事情做好？家人和朋友？別人怎麼看您？自由？回想這學期讓您最糾結的一個決定，您最後是為了什麼而選的？',
+  chips:['把事情做好','家人','朋友','別人的看法','成績','自由','健康','錢'],textLabel:'那個最糾結的決定',
+  ph:'當時在猶豫什麼？最後怎麼選？'},
+ {id:'q8',theme:'value',title:'您心裡最擔心的是什麼？',label:'說出口的擔心，會比較小',
+  hint:'跟不上課業、實習時出錯、錢不夠用、讓家人失望、交不到朋友……沒說出口的擔心，常在您沒注意時左右您的選擇。',
+  ph:'寫在這裡就好，寫完您可能會發現，它沒有想像中那麼大。'},
+ {id:'q9',theme:'time',title:'您的時間，都花到哪去了？',label:'試著記一天的時間帳',
+  hint:'估一下「平常上課的一天」各花了幾小時。真正吃掉時間的往往不是大事，而是一次又一次的「看一下就好」。',
+  hours:[['sleep','睡覺'],['class','上課'],['study','讀書、寫報告'],['work','打工'],['commute','通勤'],['meal','吃飯、梳洗'],['phone','手機、追劇、遊戲'],['other','其他']],
+  textLabel:'算完之後，您發現了什麼？',ph:'例如：滑手機比讀書還多一小時，有點嚇到…'},
+ {id:'q10',theme:'time',title:'您最拿手的是什麼？',label:'做得輕鬆又快，就是您的強項',
+  hint:'強項常常是您自己覺得「這沒什麼」的事。從別人的反應裡找線索，會比自己想更準。',
+  fields:[['a','同學最常來找您幫什麼忙？',''],['b','別人最常稱讚您什麼？',''],['c','做什麼事的時候，您會忘了時間？','']],noText:true},
+ {id:'q11',theme:'mood',title:'有什麼，一直在慢慢消耗您？',label:'沒有大吵，卻每天累一點',
+  hint:'一段要不斷解釋自己的關係、一份要一直撐笑臉的打工、一個總在比成績的群組……說出它的名字，才有辦法調整距離。',
+  ph:'不用寫出名字，寫出「是什麼樣的情況」就好。'},
+ {id:'q12',theme:'mood',title:'情緒上來時，您都怎麼做？',label:'找到讓情緒走過去的路',
+  hint:'先離開現場、洗把臉、出去走一圈、聽一首歌、找信任的人聊聊……每個人有用的方法不一樣，誠實寫下來，下次就能直接用。',
+  fields:[['a','對我真的有用的方法',''],['b','我常用、但其實沒幫助的方法','']],noText:true},
+ {id:'q13',theme:'value',title:'什麼時候，您覺得生活其實不錯？',label:'小小的瞬間，比分數更準',
+  hint:'下課看到的夕陽、和室友一起吃的宵夜、某個睡到自然醒的早上……把這些時刻寫下來，難熬的時候拿出來看。',
+  ph:'這學期讓您覺得「還不錯耶」的幾個瞬間…'},
+ {id:'q14',theme:'life',title:'您想成為什麼樣的人？',label:'寫下五年後，普通的一天',
+  hint:'不寫形容詞，只寫畫面：那時候幾點起床、在哪裡工作、怎麼跟病人或家人說話、遇到難題會怎麼面對。',
+  fields:[['a','早上','幾點起床？出門前做什麼？'],['b','工作的時候','在哪裡？跟病人或同事說話的樣子？'],['c','遇到難題時','會怎麼處理？找誰？'],['d','一天結束時','怎麼放鬆？跟誰在一起？']],noText:true,small:true},
+ {id:'q15',theme:'life',title:'這個寒假，您想怎麼過？',label:'寫小一點，寫具體一點',
+  hint:'不用排滿，也不用很偉大。把前面寫下的黃金時段、回血清單拿來用：寒假結束時，您希望自己是什麼狀態回到學校？',
+  fields:[['a','想好好休息、好好玩的事','例如：回家睡到自然醒三天、跟高中朋友去一趟台南'],['b','想完成的一件事（一件就好）','例如：把解剖生理的重點整理完、考到機車駕照'],['c','想多陪伴的人','例如：每週陪阿嬤去市場一次'],['d','開學前想調整的一個習慣','例如：十二點前放下手機']],noText:true,small:true},
+ {id:'end',theme:'end',title:'最後，留幾句話',label:'給下學期的自己',
+  hint:'寫完前面十五題，您對自己多了解了一點。下學期開始前，想提醒自己什麼？',
+  fields:[['a','寫給下學期的自己',''],['b','想讓導師知道的事（選填）','課業、生活、身體或心情都可以']],noText:true}
+];
+
+const GROUPS = [
+  ['一、身體與能量',['q1','q2','q3','q6']],
+  ['二、情緒',['q4','q5','q11','q12']],
+  ['三、時間與強項',['q9','q10']],
+  ['四、在乎與擔心',['q7','q8','q13']],
+  ['五、未來與寒假',['q14','q15']],
+  ['六、最後',['end']]
+];
+
+/* ---------- state ---------- */
+let S = {name:'',cls:'',a:{},idx:-1};
+try{ const raw = localStorage.getItem(KEY); if(raw) S = Object.assign(S, JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function A(id){ if(!S.a[id]) S.a[id]={chips:[],text:'',f:{},h:{}}; const a=S.a[id]; a.chips=a.chips||[];a.f=a.f||{};a.h=a.h||{};a.text=a.text||''; return a; }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const qById = id => Q.find(q=>q.id===id);
+
+function answered(q){
+  const a=A(q.id);
+  return a.chips.length>0 || a.text.trim()!=='' || Object.values(a.f).some(v=>String(v).trim()!=='') || Object.values(a.h).some(v=>Number(v)>0);
+}
+function setTint(t){ document.documentElement.style.setProperty('--tint',t); }
+
+/* ---------- render ---------- */
+function render(){
+  const app=$('#app');
+  if(S.idx<0){ renderCover(app); }
+  else if(S.idx>=Q.length){ renderSummary(app); }
+  else { renderQ(app,S.idx); }
+  $('#nav').hidden = !(S.idx>=0 && S.idx<Q.length);
+  renderNav();
+  window.scrollTo({top:0});
+  save();
+}
+
+function renderCover(app){
+  setTint('rgba(176,112,44,.32)');
+  const started = Object.keys(S.a).length>0;
+  app.innerHTML = `<section class="card cover">
+    <div class="topbar"><span>#期末自我盤點</span><span class="pg">導師時間</span></div>
+    <div class="dash"></div>
+    <h1>這一學期，<br>您過得好嗎？</h1>
+    <p class="sub"><span>15 個問題，寫一份自己的使用說明書</span><span>身體・情緒・時間・在乎的事・寒假</span><span>找一個安靜的晚上，慢慢寫</span></p>
+    <div class="meta-in">
+      <div><label for="nm">姓名或暱稱</label><input type="text" id="nm" value="${esc(S.name)}" placeholder="寫給自己看的"></div>
+      <div><label for="cl">班級</label><input type="text" id="cl" value="${esc(S.cls)}" placeholder="例如：護理系一年級"></div>
+    </div>
+    <button class="btn primary" id="go">${started?'繼續填寫 →':'開始 →'}</button>
+    ${started?'<button class="btn" id="tosum" style="margin-left:8px">直接看說明書</button>':''}
+    <p class="note">大約需要 40–60 分鐘，可以分幾次寫完。您寫的內容會先存在這台裝置的瀏覽器裡，不會自動傳給任何人；下次用同一台裝置、同一個瀏覽器打開，就能接著寫。全部寫完後，在最後一頁按「送出給導師」，導師才會看到；也可以另外存成 PDF 留給自己。</p>
+    <p class="sign">導師　${TEACHER}</p>
+  </section>`;
+  $('#nm').oninput=e=>{S.name=e.target.value;save();};
+  $('#cl').oninput=e=>{S.cls=e.target.value;save();};
+  $('#go').onclick=()=>{ S.idx = firstUnanswered(); render(); };
+  if(started) $('#tosum').onclick=()=>{S.idx=Q.length;render();};
+}
+function firstUnanswered(){ const i=Q.findIndex(q=>!answered(q)); return i<0?0:i; }
+
+function renderQ(app,i){
+  const q=Q[i], a=A(q.id), th=THEMES[q.theme];
+  setTint(th.tint);
+  let h=`<section class="card">
+    <div class="topbar"><span>#${th.name}</span><span class="pg">${q.id==='end'?'FIN':pad(i+1)+' / 15'}</span></div>
+    <div class="dash"></div>
+    <div class="qhead">${q.id==='end'?'':`<span class="num">${i+1}</span>`}<h2>${q.title}</h2></div>
+    <div class="label">${q.label}</div>
+    <p class="hint">${q.hint}</p>
+    <div class="rule"></div>`;
+  if(q.chips){
+    h+=`<span class="fl">可以複選，點一下就好</span><div class="chips">`+
+       q.chips.map(c=>`<button type="button" class="chip${a.chips.includes(c)?' on':''}" data-chip="${esc(c)}">${esc(c)}</button>`).join('')+`</div>`;
+  }
+  if(q.hours){
+    h+=`<div class="hours">`+q.hours.map(([k,l])=>`<div class="hrow"><span>${l}</span><input type="number" inputmode="decimal" min="0" max="24" step="0.5" data-h="${k}" value="${esc(a.h[k]??'')}" placeholder="0"></div>`).join('')+`</div>
+        <div class="htotal" id="ht"></div>`;
+  }
+  if(q.fields){
+    h+=q.fields.map(([k,l,ph])=>`<div class="field"><label class="fl" for="f_${k}">${l}</label><textarea id="f_${k}" class="${q.small?'sm':'sm'}" data-f="${k}" placeholder="${esc(ph)}">${esc(a.f[k]??'')}</textarea></div>`).join('');
+  }
+  if(!q.noText){
+    h+=`<div class="field">${q.textLabel?`<label class="fl" for="tx">${q.textLabel}</label>`:''}<textarea id="tx" data-t="1" placeholder="${esc(q.ph||'')}">${esc(a.text)}</textarea></div>`;
+  }
+  h+=`</section>`;
+  app.innerHTML=h;
+  if(q.hours) updateHours(q);
+
+  app.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.chip, k=a.chips.indexOf(c);
+    if(k<0)a.chips.push(c); else a.chips.splice(k,1);
+    b.classList.toggle('on'); save(); renderNav();
+  });
+  app.querySelectorAll('[data-f]').forEach(t=>t.oninput=()=>{a.f[t.dataset.f]=t.value;save();renderNav();});
+  app.querySelectorAll('[data-t]').forEach(t=>t.oninput=()=>{a.text=t.value;save();renderNav();});
+  app.querySelectorAll('[data-h]').forEach(t=>t.oninput=()=>{a.h[t.dataset.h]=t.value;updateHours(q);save();renderNav();});
+}
+function updateHours(q){
+  const a=A(q.id); const tot=q.hours.reduce((s,[k])=>s+(Number(a.h[k])||0),0);
+  const el=$('#ht'); if(!el) return;
+  const over=tot>24;
+  el.className='htotal'+(over?' over':'');
+  el.innerHTML=`合計 <b>${tot}</b> / 24 小時${over?'　超過 24 小時囉，再估一次看看':(tot>0&&tot<24?`　還有 ${24-tot} 小時不知道去哪了`:'')}<div class="htrack"><div class="hbar" style="width:${Math.min(tot/24*100,100)}%"></div></div>`;
+}
+
+function renderNav(){
+  const d=$('#dots');
+  d.innerHTML=Q.map((q,i)=>`<button class="dot${answered(q)?' done':''}${i===S.idx?' cur':''}" data-i="${i}" aria-label="第${i+1}題"></button>`).join('');
+  d.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{S.idx=+b.dataset.i;render();});
+  $('#prev').textContent = S.idx===0?'← 封面':'← 上一題';
+  $('#next').textContent = S.idx===Q.length-1?'完成，看我的說明書 →':'下一題 →';
+}
+$('#prev').onclick=()=>{S.idx--;render();};
+$('#next').onclick=()=>{S.idx++;render();};
+
+/* ---------- summary ---------- */
+function linesFor(q){
+  const a=A(q.id), out=[];
+  if(a.chips.length) out.push(a.chips.join('・'));
+  if(q.hours){
+    const hs=q.hours.filter(([k])=>Number(a.h[k])>0).map(([k,l])=>`${l} ${Number(a.h[k])} 小時`);
+    if(hs.length){ const tot=q.hours.reduce((s,[k])=>s+(Number(a.h[k])||0),0); out.push(hs.join('、')+`（合計 ${tot} 小時）`); }
+  }
+  if(q.fields) q.fields.forEach(([k,l])=>{ const v=String(a.f[k]??'').trim(); if(v) out.push(`${l}：${v}`); });
+  if(a.text.trim()) out.push(a.text.trim());
+  return out;
+}
+function today(){ const d=new Date(); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`; }
+function docTitle(){ return (S.name.trim()?S.name.trim()+' 的':'我的')+'使用說明書'; }
+
+function renderSummary(app){
+  setTint('rgba(201,164,92,.20)');
+  const done=Q.filter(answered).length;
+  let h=`<section class="card doc">
+    <div class="topbar"><span>#期末自我盤點</span><span class="pg">${today()}</span></div>
+    <div class="dash"></div>
+    <h1>${esc(docTitle())}</h1>
+    <p class="who">${esc(S.cls||'')}${S.cls?'　・　':''}已完成 ${done} / ${Q.length}　・　導師 ${TEACHER}</p>
+    <p class="sendnote no-print" id="sendnote">${S.sentAt?`已於 ${esc(S.sentAt)} 送出給導師。之後有修改，可以再按一次送出（導師會收到更新的版本）。`:'確認內容沒問題後，按「送出給導師」。送出後，只有導師看得到。'}</p>
+    <div class="actions">
+      <button class="btn primary" id="send">${S.sentAt?'再送一次':'送出給導師'}</button>
+      <button class="btn" id="pdf">存成 PDF</button>
+      <button class="btn" id="copy">複製全部文字</button>
+      <button class="btn" id="txt">下載文字檔</button>
+      <button class="btn" id="back">回去修改</button>
+      <button class="btn" id="clear">清除重填</button>
+    </div>`;
+  GROUPS.forEach(([g,ids])=>{
+    h+=`<div class="sec"><h3>${g}</h3>`;
+    ids.forEach(id=>{
+      const q=qById(id), i=Q.indexOf(q), ls=linesFor(q);
+      h+=`<div class="item"><h4>${q.id==='end'?'':(i+1)+'. '}${esc(q.title)}</h4>${ls.length?`<p>${esc(ls.join('\n'))}</p>`:`<p class="empty">（還沒寫）</p>`}</div>`;
+    });
+    h+=`</div>`;
+  });
+  h+=`<div class="care">寫的過程中，如果發現自己最近其實很不好受，歡迎直接找導師聊聊，也可以到學校的諮商輔導單位。需要時，衛福部 24 小時安心專線 1925 也隨時有人接聽。</div>
+  </section>`;
+  app.innerHTML=h;
+  $('#send').onclick=sendToTeacher;
+  $('#pdf').onclick=()=>{ const t=document.title; document.title=docTitle(); window.print(); setTimeout(()=>document.title=t,500); };
+  $('#copy').onclick=copyAll;
+  $('#txt').onclick=downloadTxt;
+  $('#back').onclick=()=>{S.idx=firstUnanswered();render();};
+  const c=$('#clear'); let armed=false,timer;
+  c.onclick=()=>{
+    if(!armed){ armed=true; c.textContent='再按一次確認清除'; c.style.borderColor='#e48a5c'; timer=setTimeout(()=>{armed=false;c.textContent='清除重填';c.style.borderColor='';},3500); return; }
+    clearTimeout(timer); S={name:'',cls:'',a:{},idx:-1}; try{localStorage.removeItem(KEY);}catch(e){} render(); toast('已清除，可以重新開始');
+  };
+}
+function groupText(ids){
+  return ids.map(id=>{ const q=qById(id), i=Q.indexOf(q), ls=linesFor(q);
+    return `${i+1}. ${q.title}\n${ls.length?ls.join('\n'):'（未填）'}`; }).join('\n\n');
+}
+let sending=false;
+function sendToTeacher(){
+  if(sending) return;
+  if(!S.name.trim()){ toast('請先回封面填姓名，導師才知道是誰寫的'); return; }
+  const btn=$('#send'); sending=true; btn.disabled=true; btn.textContent='送出中…';
+  const e=A('end');
+  const body=new URLSearchParams();
+  body.append(ENTRY.name,S.name.trim());
+  body.append(ENTRY.cls,S.cls.trim());
+  ['g1','g2','g3','g4','g5'].forEach((g,k)=>body.append(ENTRY[g],groupText(GROUPS[k][1])));
+  body.append(ENTRY.self,String(e.f.a||'').trim());
+  body.append(ENTRY.teacher,String(e.f.b||'').trim());
+  fetch(FORM_URL,{method:'POST',mode:'no-cors',body})
+    .then(()=>{ const d=new Date(); S.sentAt=`${today()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; save();
+      $('#sendnote').textContent=`已於 ${S.sentAt} 送出給導師，謝謝您認真寫完。之後有修改，可以再按一次送出。`;
+      btn.textContent='再送一次'; toast('已送出給導師'); })
+    .catch(()=>{ btn.textContent='送出給導師'; toast('送出失敗，請確認網路後再試一次'); })
+    .finally(()=>{ sending=false; btn.disabled=false; });
+}
+function plainText(){
+  let t=`${docTitle()}\n${S.cls?S.cls+'　':''}${today()}\n`;
+  GROUPS.forEach(([g,ids])=>{
+    t+=`\n【${g}】\n`;
+    ids.forEach(id=>{ const q=qById(id), i=Q.indexOf(q), ls=linesFor(q);
+      t+=`\n${q.id==='end'?'':(i+1)+'. '}${q.title}\n${ls.length?ls.join('\n'):'（還沒寫）'}\n`; });
+  });
+  return t;
+}
+function copyAll(){
+  const t=plainText();
+  const fallback=()=>{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');toast('已複製，可以貼到作業區');}catch(e){toast('複製失敗，請改用下載文字檔');} ta.remove(); };
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(()=>toast('已複製，可以貼到作業區'),fallback); } else fallback();
+}
+function downloadTxt(){
+  const b=new Blob([plainText()],{type:'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(b); const a=document.createElement('a');
+  a.href=u; a.download=docTitle().replace(/[\\/:*?"<>|]/g,'')+'.txt'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function toast(m){ const el=$('#toast'); el.textContent=m; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200); }
+
+render();
+</script>
+</body>
+</html>
